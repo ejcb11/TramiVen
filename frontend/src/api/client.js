@@ -4,9 +4,19 @@ async function requestJson(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, options);
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
+    if (Array.isArray(errorData.detail)) {
+      const msg = errorData.detail.map((e) => e.msg).join(" | ");
+      throw new Error(msg || `Error HTTP ${response.status}`);
+    }
     throw new Error(errorData.detail || `Error HTTP ${response.status}`);
   }
   return response.json();
+}
+
+function authHeaders(token, json = false) {
+  const headers = { Authorization: `Bearer ${token}` };
+  if (json) headers["Content-Type"] = "application/json";
+  return headers;
 }
 
 export function fetchCatalogMeta() {
@@ -76,4 +86,54 @@ export function getReceiptPdfUrl(receiptCode) {
   return `${API_URL}/api/v1/receipts/${encodeURIComponent(
     receiptCode.trim()
   )}/pdf`;
+}
+
+/* --- Backoffice Institucional (JWT) --- */
+
+export function loginBackoffice(username, password) {
+  return requestJson("/api/v1/backoffice/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export function fetchBackofficeInteropCodes(token) {
+  return requestJson("/api/v1/backoffice/interop-codes", {
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchBackofficeProcedures(token) {
+  return requestJson("/api/v1/backoffice/procedures", {
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchBackofficeProcedureDetail(token, slug) {
+  return requestJson(
+    `/api/v1/backoffice/procedures/${encodeURIComponent(slug)}`,
+    {
+      headers: authHeaders(token),
+    }
+  );
+}
+
+export function createBackofficeProcedure(token, payload) {
+  return requestJson("/api/v1/backoffice/procedures", {
+    method: "POST",
+    headers: authHeaders(token, true),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function publishProcedureVersion(token, slug, payload) {
+  return requestJson(
+    `/api/v1/backoffice/procedures/${encodeURIComponent(slug)}/versions`,
+    {
+      method: "PUT",
+      headers: authHeaders(token, true),
+      body: JSON.stringify(payload),
+    }
+  );
 }

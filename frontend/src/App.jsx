@@ -1,31 +1,37 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  AlertCircle,
-  LockKeyhole,
-  Search,
-  Sparkles,
-  UserCheck,
-  X,
-} from "lucide-react";
+import { AlertCircle, ArrowRight, FolderLock } from "lucide-react";
 import {
   fetchCatalogMeta,
+  fetchCitizenInterop,
   fetchProcedureDetail,
   fetchProcedures,
 } from "./api/client.js";
-import GovHeader from "./components/GovHeader.jsx";
-import InstitutionContainers from "./components/InstitutionContainers.jsx";
-import InstitutionSectionView from "./components/InstitutionSectionView.jsx";
-import ProcedureCard from "./components/ProcedureCard.jsx";
-import ProcedureDetailView from "./components/ProcedureDetailView.jsx";
-import ReceiptVerifierView from "./components/ReceiptVerifierView.jsx";
+import BackofficeView from "./components/backoffice/BackofficeView.jsx";
+import CatalogSection from "./components/catalog/CatalogSection.jsx";
+import ProcedureCard from "./components/catalog/ProcedureCard.jsx";
+import CitizenDrawer from "./components/citizen/CitizenDrawer.jsx";
+import CitizenPhoto from "./components/citizen/CitizenPhoto.jsx";
+import HomeHero from "./components/home/HomeHero.jsx";
+import HowItWorks from "./components/home/HowItWorks.jsx";
+import InstitutionGrid from "./components/institutions/InstitutionGrid.jsx";
+import InstitutionSection from "./components/institutions/InstitutionSection.jsx";
+import GovFooter from "./components/layout/GovFooter.jsx";
+import GovHeader from "./components/layout/GovHeader.jsx";
+import ProcedureWizard from "./components/procedure/ProcedureWizard.jsx";
+import SectionHeading from "./components/ui/SectionHeading.jsx";
+import ReceiptVerifierView from "./components/verifier/ReceiptVerifierView.jsx";
+import { buildProfileFromSummary } from "./utils/citizen.js";
 
 export default function App() {
   const initialVerifyCode =
     new URLSearchParams(window.location.search).get("verify") || "";
+
   const [activeTab, setActiveTab] = useState(
     initialVerifyCode ? "verificar" : "inicio"
   );
   const [verifyCodeParam, setVerifyCodeParam] = useState(initialVerifyCode);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const [citizenProfile, setCitizenProfile] = useState(() => {
     try {
       const saved = localStorage.getItem("citizen_profile");
@@ -38,6 +44,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [selectedInstitutionCode, setSelectedInstitutionCode] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+
   const [meta, setMeta] = useState({ institutions: [], categories: [] });
   const [allProcedures, setAllProcedures] = useState([]);
   const [procedures, setProcedures] = useState([]);
@@ -57,24 +64,21 @@ export default function App() {
         localStorage.removeItem("citizen_profile");
       }
     } catch {
-      /* Ignorar restricciones de almacenamiento del navegador */
+      /* Ignorar restricciones de almacenamiento */
     }
   }
 
-  function handleNavigate(tabKey) {
-    setActiveTab(tabKey);
-    setSelectedProcedure(null);
-    setActiveInstitutionSection(null);
-    if (tabKey !== "verificar") {
-      setVerifyCodeParam("");
+  // Si había un perfil previo en localStorage incompleto (sin documentos o sin foto), lo sincroniza
+  useEffect(() => {
+    if (
+      citizenProfile?.id &&
+      (!Array.isArray(citizenProfile.documents) || !citizenProfile.photoUrl)
+    ) {
+      fetchCitizenInterop(citizenProfile.id)
+        .then((summary) => handleCitizenChange(buildProfileFromSummary(summary)))
+        .catch(() => {});
     }
-  }
-
-  function handleOpenInstitutionSection(institution) {
-    setActiveTab("entes");
-    setSelectedProcedure(null);
-    setActiveInstitutionSection(institution);
-  }
+  }, [citizenProfile?.id]);
 
   useEffect(() => {
     Promise.all([fetchCatalogMeta(), fetchProcedures()])
@@ -82,9 +86,7 @@ export default function App() {
         setMeta(metaData);
         setAllProcedures(allProcs);
       })
-      .catch(() => {
-        /* Manejado por el estado general de error */
-      });
+      .catch(() => {});
   }, [reloadCounter]);
 
   useEffect(() => {
@@ -112,7 +114,7 @@ export default function App() {
         .finally(() => {
           if (active) setLoading(false);
         });
-    }, 160);
+    }, 150);
 
     return () => {
       active = false;
@@ -136,6 +138,33 @@ export default function App() {
     );
   }, [allProcedures, activeInstitutionSection]);
 
+  function handleNavigate(tabKey) {
+    setActiveTab(tabKey);
+    setSelectedProcedure(null);
+    setActiveInstitutionSection(null);
+    if (tabKey !== "verificar") {
+      setVerifyCodeParam("");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleHeroSearch(searchTerm) {
+    setQuery(searchTerm);
+    setSelectedInstitutionCode("");
+    setSelectedCategory("");
+    setSelectedProcedure(null);
+    setActiveInstitutionSection(null);
+    setActiveTab("catalogo");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleOpenInstitution(institution) {
+    setActiveTab("entes");
+    setSelectedProcedure(null);
+    setActiveInstitutionSection(institution);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function handleSelectProcedure(slug) {
     try {
       setError("");
@@ -147,32 +176,43 @@ export default function App() {
     }
   }
 
+  function handleOpenVerifierWithCode(code) {
+    setVerifyCodeParam(code);
+    setSelectedProcedure(null);
+    setActiveInstitutionSection(null);
+    setActiveTab("verificar");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function clearFilters() {
     setQuery("");
     setSelectedInstitutionCode("");
     setSelectedCategory("");
   }
 
-  const hasFilters = Boolean(
-    query || selectedInstitutionCode || selectedCategory
-  );
-
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100/80">
+    <div className="min-h-screen flex flex-col">
       <GovHeader
         activeTab={activeTab}
         onNavigate={handleNavigate}
         citizenProfile={citizenProfile}
-        onChangeCitizen={handleCitizenChange}
+        onOpenProfile={() => setDrawerOpen(true)}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
+      <CitizenDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        profile={citizenProfile}
+        onChangeProfile={handleCitizenChange}
+      />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-14">
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex flex-wrap items-center justify-between gap-3 text-rose-900">
+          <div className="rounded-2xl ring-1 ring-rose-200 bg-rose-50 p-4 flex flex-wrap items-center justify-between gap-3 text-rose-900">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p className="font-semibold">Error de conexión con la API</p>
+                <p className="font-bold">Error de conexión con el servidor API</p>
                 <p className="text-rose-700 mt-0.5">
                   {error}. Verifica que el backend esté activo con{" "}
                   <code className="px-1.5 py-0.5 rounded bg-rose-100 font-mono text-xs">
@@ -185,263 +225,173 @@ export default function App() {
             <button
               type="button"
               onClick={() => setReloadCounter((c) => c + 1)}
-              className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer"
             >
               Reintentar conexión
             </button>
           </div>
         )}
 
-        {/* Banner activo cuando el ciudadano se identifica en el Sector de Perfil */}
-        {citizenProfile && !selectedProcedure && (
-          <div className="rounded-2xl bg-emerald-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-              <UserCheck className="w-5 h-5 text-emerald-300 shrink-0" />
-              <span>
-                Sesión ciudadana activa: <strong>{citizenProfile.name}</strong> (
-                <span className="font-mono">{citizenProfile.id}</span>) — lista
-                para pre-validación e interoperabilidad automática.
-              </span>
-            </div>
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-800 text-emerald-200 border border-emerald-600">
-              {citizenProfile.tag}
-            </span>
-          </div>
-        )}
-
-        {/* Vista 1: Detalle de un trámite */}
+        {/* Asistente paso a paso de un trámite abierto */}
         {selectedProcedure ? (
-          <ProcedureDetailView
+          <ProcedureWizard
+            key={`${selectedProcedure.slug}-v${selectedProcedure.current_version_number}`}
             procedure={selectedProcedure}
             citizenProfile={citizenProfile}
             onChangeCitizen={handleCitizenChange}
             onBack={() => setSelectedProcedure(null)}
+            onOpenVerifier={handleOpenVerifierWithCode}
           />
         ) : activeTab === "verificar" ? (
-          /* Vista QR: Verificador de Comprobantes de Pre-validación */
           <ReceiptVerifierView initialCode={verifyCodeParam} />
         ) : activeTab === "institucional" ? (
-          /* Vista 2: Acceso Funcionario (Backoffice en Hito V) */
-          <section className="bg-white rounded-2xl border border-slate-200 p-8 max-w-xl mx-auto text-center space-y-4 shadow-xs">
-            <div className="w-12 h-12 rounded-2xl bg-[#0b2249] text-white flex items-center justify-center mx-auto">
-              <LockKeyhole className="w-6 h-6" />
-            </div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Portal Institucional de Funcionarios (Backoffice)
-            </h2>
-            <p className="text-sm text-slate-600">
-              Módulo reservado para funcionarios autorizados de SAIME, SENIAT,
-              SAREN e INTT para crear, actualizar y versionar requisitos con
-              trazabilidad. Se conectará en el Hito de Backoffice.
-            </p>
-          </section>
+          <BackofficeView
+            institutions={meta.institutions}
+            onCatalogChanged={() => setReloadCounter((c) => c + 1)}
+          />
         ) : activeInstitutionSection ? (
-          /* Vista 3: Sección dedicada de un ente (SAIME, SAREN, INTT, SENIAT) */
-          <InstitutionSectionView
+          <InstitutionSection
             institution={activeInstitutionSection}
             procedures={sectionProcedures}
             onBack={() => setActiveInstitutionSection(null)}
             onSelectProcedure={handleSelectProcedure}
           />
         ) : activeTab === "entes" ? (
-          /* Vista 4: Directorio completo de Entes Públicos */
-          <InstitutionContainers
-            institutions={meta.institutions}
+          <section className="space-y-8 animate-fade-up">
+            <SectionHeading
+              eyebrow="Directorio Nacional"
+              title="Organismos y Entes Públicos Integrados"
+              description="Accede directamente a la ventanilla digital de cada institución."
+            />
+            <InstitutionGrid
+              institutions={meta.institutions}
+              procedureCounts={procedureCounts}
+              onSelect={handleOpenInstitution}
+              loading={loading}
+            />
+          </section>
+        ) : activeTab === "catalogo" ? (
+          <CatalogSection
+            query={query}
+            onQueryChange={setQuery}
+            selectedInstitution={selectedInstitutionCode}
+            onInstitutionChange={setSelectedInstitutionCode}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+            meta={meta}
             procedureCounts={procedureCounts}
-            onSelectInstitution={handleOpenInstitutionSection}
+            procedures={procedures}
+            loading={loading}
+            onSelectProcedure={handleSelectProcedure}
+            onClearFilters={clearFilters}
           />
         ) : (
-          /* Vista 5: Inicio Gubernamental o Catálogo Unificado */
-          <>
-            {activeTab === "inicio" && (
-              <section className="rounded-3xl bg-gradient-to-br from-[#0b2249] via-[#10316b] to-slate-900 text-white p-6 sm:p-8 shadow-md space-y-5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-blue-100">
-                  <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-                  Fuente Única de Verdad · Cero Duplicidad Documental
-                </div>
+          /* Página Principal de Inicio */
+          <div className="space-y-16 animate-fade-up">
+            <HomeHero
+              onSearch={handleHeroSearch}
+              stats={{
+                institutions: meta.institutions.length || 4,
+                procedures: allProcedures.length || 5,
+              }}
+            />
 
-                <div className="max-w-3xl space-y-2">
-                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                    Consulta tus requisitos exactos antes de ir a taquilla
-                  </h2>
-                  <p className="text-sm text-blue-100/90">
-                    Selecciona el organismo público o usa el buscador inteligente
-                    para responder un breve cuestionario condicional y conocer
-                    exactamente qué recaudos debes consignar.
-                  </p>
-                </div>
-
-                <div className="relative max-w-2xl">
-                  <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Buscar trámite o ente (ej. pasaporte, cédula, RIF, título, licencia)..."
-                    className="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-sm shadow-sm"
+            {/* Franja rápida de Carpeta Ciudadana */}
+            <div className="rounded-3xl bg-white ring-1 ring-slate-200 p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+              <div className="flex items-center gap-4">
+                {citizenProfile ? (
+                  <CitizenPhoto
+                    photoUrl={citizenProfile.photoUrl}
+                    name={citizenProfile.name}
+                    className="w-14 h-16 rounded-2xl ring-2 ring-emerald-400 shadow-xs"
                   />
-                  {query && (
-                    <button
-                      type="button"
-                      onClick={() => setQuery("")}
-                      aria-label="Limpiar búsqueda"
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </section>
-            )}
-
-            {/* Contenedores Oficiales con Logos en Inicio (cuando no hay búsqueda activa) */}
-            {activeTab === "inicio" && !hasFilters && (
-              <InstitutionContainers
-                institutions={meta.institutions}
-                procedureCounts={procedureCounts}
-                onSelectInstitution={handleOpenInstitutionSection}
-              />
-            )}
-
-            {/* Bloque del Catálogo Unificado y Filtros */}
-            <section className="space-y-4">
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900">
-                      Catálogo Unificado de Trámites
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Filtra rápidamente por organismo público o categoría de
-                      servicio.
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold text-slate-500">
-                    {loading
-                      ? "Actualizando..."
-                      : `${procedures.length} trámite${
-                          procedures.length === 1 ? "" : "s"
-                        } encontrado${procedures.length === 1 ? "" : "s"}`}
-                  </span>
-                </div>
-
-                {activeTab === "catalogo" && (
-                  <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Palabra clave, institución o categoría..."
-                      className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm"
-                    />
+                ) : (
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 ring-1 ring-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                    <FolderLock className="w-6 h-6" />
                   </div>
                 )}
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-500 mr-1">
-                    Ente:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedInstitutionCode("")}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                      selectedInstitutionCode === ""
-                        ? "bg-[#0b2249] text-white border-[#0b2249]"
-                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-                    }`}
-                  >
-                    Todos
-                  </button>
-                  {meta.institutions.map((inst) => (
-                    <button
-                      key={inst.code}
-                      type="button"
-                      onClick={() =>
-                        setSelectedInstitutionCode(
-                          selectedInstitutionCode === inst.code ? "" : inst.code
-                        )
-                      }
-                      className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                        selectedInstitutionCode === inst.code
-                          ? "bg-blue-700 text-white border-blue-700"
-                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-                      }`}
-                    >
-                      {inst.code}
-                    </button>
-                  ))}
-
-                  <span className="text-xs font-semibold text-slate-500 ml-2 mr-1">
-                    Categoría:
-                  </span>
-                  {meta.categories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() =>
-                        setSelectedCategory(
-                          selectedCategory === cat ? "" : cat
-                        )
-                      }
-                      className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                        selectedCategory === cat
-                          ? "bg-emerald-700 text-white border-emerald-700"
-                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-
-                  {hasFilters && (
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="ml-auto text-xs font-semibold text-blue-700 hover:underline cursor-pointer"
-                    >
-                      Limpiar filtros
-                    </button>
-                  )}
+                <div>
+                  <h2 className="font-bold text-slate-900">
+                    {citizenProfile
+                      ? `Carpeta activa: ${citizenProfile.name} (${citizenProfile.id})`
+                      : "Activa tu Carpeta Ciudadana Interoperable"}
+                  </h2>
+                  <p className="text-sm text-slate-600">
+                    {citizenProfile
+                      ? `Tienes ${citizenProfile.documents?.length || 0} documentos estatales listos para exonerarte de copias físicas.`
+                      : "Vincula tu cédula en segundos para que SAIME, SENIAT y Registro Civil marquen lo que ya validaron."}
+                  </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gov-900 hover:bg-gov-800 text-white text-sm font-semibold cursor-pointer"
+              >
+                {citizenProfile ? "Ver mis documentos" : "Vincular mi cédula"}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
 
-              {!loading && procedures.length === 0 && !error ? (
-                <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-                  <p className="font-semibold text-slate-800">
-                    No encontramos trámites con esos criterios
-                  </p>
-                  <p className="text-sm text-slate-500">
-                    Intenta otra búsqueda o limpia los filtros activos.
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {procedures.map((proc) => (
-                    <ProcedureCard
-                      key={proc.id}
-                      procedure={proc}
-                      onSelect={handleSelectProcedure}
-                    />
-                  ))}
-                </div>
-              )}
+            {/* Secciones de Organismos con Logos Grandes */}
+            <section className="space-y-6">
+              <SectionHeading
+                eyebrow="Organismos Públicos"
+                title="Ventanillas por Institución"
+                description="Selecciona el organismo correspondiente para ver sus trámites habilitados."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate("entes")}
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-gov-800 hover:underline cursor-pointer"
+                  >
+                    Ver directorio completo
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                }
+              />
+              <InstitutionGrid
+                institutions={meta.institutions}
+                procedureCounts={procedureCounts}
+                onSelect={handleOpenInstitution}
+                loading={loading}
+              />
             </section>
-          </>
+
+            <HowItWorks />
+
+            {/* Trámites destacados */}
+            <section className="space-y-6">
+              <SectionHeading
+                eyebrow="Acceso Directo"
+                title="Trámites Más Consultados"
+                description="Inicia cualquiera de estos trámites con evaluación condicional e interoperabilidad."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate("catalogo")}
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-gov-800 hover:underline cursor-pointer"
+                  >
+                    Ir al buscador avanzado
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                }
+              />
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {allProcedures.slice(0, 6).map((proc) => (
+                  <ProcedureCard
+                    key={proc.id}
+                    procedure={proc}
+                    onSelect={handleSelectProcedure}
+                  />
+                ))}
+              </div>
+            </section>
+          </div>
         )}
       </main>
 
-      <footer className="bg-slate-950 text-slate-400 border-t border-slate-800 text-xs mt-12">
-        <div className="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3">
-          <span>
-            © 2026 VEN·TRÁMITES · Prototipo de Interoperabilidad y Fuente Única de
-            Requisitos
-          </span>
-          <span className="text-slate-500">
-            SAIME · SENIAT · SAREN · INTT
-          </span>
-        </div>
-      </footer>
+      <GovFooter institutions={meta.institutions} onNavigate={handleNavigate} />
     </div>
   );
 }

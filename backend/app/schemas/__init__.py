@@ -1,3 +1,15 @@
+from app.schemas.backoffice import (
+    BackofficeProcedureDetailOut,
+    BackofficeProcedureSummaryOut,
+    BackofficeQuestionInOut,
+    BackofficeRequirementInOut,
+    CreateNewVersionRequest,
+    CreateProcedureRequest,
+    LoginRequest,
+    LoginResponse,
+    OfficialProfileOut,
+    VersionHistoryItemOut,
+)
 from app.schemas.prevalidation import (
     ChecklistItemReceiptOut,
     CreatePrevalidationRequest,
@@ -36,4 +48,14 @@ __all__ = [
     "CreatePrevalidationRequest",
     "ChecklistItemReceiptOut",
     "PrevalidationReceiptOut",
+    "LoginRequest",
+    "OfficialProfileOut",
+    "LoginResponse",
+    "BackofficeQuestionInOut",
+    "BackofficeRequirementInOut",
+    "CreateProcedureRequest",
+    "CreateNewVersionRequest",
+    "BackofficeProcedureSummaryOut",
+    "VersionHistoryItemOut",
+    "BackofficeProcedureDetailOut",
 ]

@@ -1,3 +1,9 @@
+from app.services.auth_service import (
+    assert_institution_access,
+    create_access_token,
+    get_current_official,
+    verify_password,
+)
 from app.services.interop_client import (
     InteropLookupResult,
     InteropServiceError,
@@ -13,6 +19,10 @@ from app.services.rules_engine import evaluate_case_requirements
 from app.services.upload_validator import ValidatedUploadResult, validate_and_store_upload
 
 __all__ = [
+    "verify_password",
+    "create_access_token",
+    "get_current_official",
+    "assert_institution_access",
     "evaluate_case_requirements",
     "InteropLookupResult",
     "InteropServiceError",
