@@ -17,9 +17,15 @@ import InstitutionContainers from "./components/InstitutionContainers.jsx";
 import InstitutionSectionView from "./components/InstitutionSectionView.jsx";
 import ProcedureCard from "./components/ProcedureCard.jsx";
 import ProcedureDetailView from "./components/ProcedureDetailView.jsx";
+import ReceiptVerifierView from "./components/ReceiptVerifierView.jsx";
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("inicio");
+  const initialVerifyCode =
+    new URLSearchParams(window.location.search).get("verify") || "";
+  const [activeTab, setActiveTab] = useState(
+    initialVerifyCode ? "verificar" : "inicio"
+  );
+  const [verifyCodeParam, setVerifyCodeParam] = useState(initialVerifyCode);
   const [citizenProfile, setCitizenProfile] = useState(() => {
     try {
       const saved = localStorage.getItem("citizen_profile");
@@ -59,6 +65,9 @@ export default function App() {
     setActiveTab(tabKey);
     setSelectedProcedure(null);
     setActiveInstitutionSection(null);
+    if (tabKey !== "verificar") {
+      setVerifyCodeParam("");
+    }
   }
 
   function handleOpenInstitutionSection(institution) {
@@ -208,6 +217,9 @@ export default function App() {
             onChangeCitizen={handleCitizenChange}
             onBack={() => setSelectedProcedure(null)}
           />
+        ) : activeTab === "verificar" ? (
+          /* Vista QR: Verificador de Comprobantes de Pre-validación */
+          <ReceiptVerifierView initialCode={verifyCodeParam} />
         ) : activeTab === "institucional" ? (
           /* Vista 2: Acceso Funcionario (Backoffice en Hito V) */
           <section className="bg-white rounded-2xl border border-slate-200 p-8 max-w-xl mx-auto text-center space-y-4 shadow-xs">

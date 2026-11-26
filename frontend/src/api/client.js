@@ -42,3 +42,38 @@ export function fetchCitizenInterop(citizenId) {
     `/api/v1/interop/citizens/${encodeURIComponent(citizenId.trim())}`
   );
 }
+
+export function uploadRequirementFile(slug, requirementId, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return requestJson(
+    `/api/v1/procedures/${encodeURIComponent(slug)}/requirements/${requirementId}/upload`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}
+
+export function createPrevalidationReceipt(slug, payload) {
+  return requestJson(
+    `/api/v1/procedures/${encodeURIComponent(slug)}/prevalidate`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function verifyReceiptCode(receiptCode) {
+  return requestJson(
+    `/api/v1/receipts/${encodeURIComponent(receiptCode.trim())}`
+  );
+}
+
+export function getReceiptPdfUrl(receiptCode) {
+  return `${API_URL}/api/v1/receipts/${encodeURIComponent(
+    receiptCode.trim()
+  )}/pdf`;
+}

@@ -1,3 +1,10 @@
+from app.schemas.prevalidation import (
+    ChecklistItemReceiptOut,
+    CreatePrevalidationRequest,
+    PreUploadOut,
+    PrevalidationReceiptOut,
+    UploadedDocRefIn,
+)
 from app.schemas.procedures import (
     CatalogMetaOut,
     CitizenInteropSummaryOut,
@@ -24,4 +31,9 @@ __all__ = [
     "EvaluateCaseResponse",
     "VerifiedDocumentOut",
     "CitizenInteropSummaryOut",
+    "PreUploadOut",
+    "UploadedDocRefIn",
+    "CreatePrevalidationRequest",
+    "ChecklistItemReceiptOut",
+    "PrevalidationReceiptOut",
 ]

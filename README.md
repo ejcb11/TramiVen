@@ -8,21 +8,21 @@
 
 ## Descripción del proyecto
 
-**VEN·TRÁMITES** es una aplicación web diseñada como **fuente única y dinámica de requisitos para trámites públicos**. Centraliza fichas técnicas estandarizadas, evalúa cuestionarios condicionales (*"Mi Caso Exacto"*) para eliminar la ambigüedad en los recaudos solicitados e integra una arquitectura de **interoperabilidad estatal** para evitar la duplicidad documental antes de acudir a taquilla.
+**VEN·TRÁMITES** es una aplicación web diseñada como **fuente única y dinámica de requisitos para trámites públicos**. Centraliza fichas técnicas estandarizadas, evalúa cuestionarios condicionales (*"Mi Caso Exacto"*) para eliminar la ambigüedad en los recaudos solicitados, cruza datos entre organismos para evitar la duplicidad documental y genera comprobantes verificables con código QR y resumen PDF antes de acudir a taquilla.
 
-### Avance Actual (Entrega 4 — Módulo III: Interoperabilidad, Cero Duplicidad y Perfil Ciudadano)
+### Avance Actual (Entrega 5 — Módulo IV: Checklist Interactivo, Pre-carga Validada, QR y PDF)
 
-Se integra el bus simulado de interoperabilidad entre organismos del Estado con enfoque de privacidad y seguridad:
-- **Microservicio REST de Interoperabilidad (`interop/app.py`, `interop/data.py`):**
-  - Expone `GET /api/v1/citizens` y `GET /api/v1/citizens/{citizen_id}/verified-documents`.
-  - Normaliza formatos de cédula (`V-18.452.910`, `18452910`, `V18452910`), **enmascara el documento (`V-18***910`)** y asocia **foto carnet digital por cédula** (`/citizens/*.svg`).
-  - Simula recaudos ya validados en **SAIME**, **SENIAT**, **SAREN**, **INTT**, **MPPEU** y **Registro Civil**.
-- **Cliente HTTP resiliente y prevención de inyección (`backend/app/services/interop_client.py`):**
-  - Sanitización estricta y codificación de segmentos contra *Path Traversal / SSRF*.
-  - Consulta al servicio `:8001` vía `httpx` con conmutación automática a respaldo local si no se ha levantado el microservicio separado.
-- **Cruce automático en `POST /api/v1/procedures/{slug}/evaluate` y `GET /api/v1/interop/citizens/{citizen_id}`:**
-  - Clasifica los recaudos aplicables en **Validados por el Estado (exonerados de copia física)** vs. **Por consignar**, reduciendo la carga ciudadana.
-- **Calidad verificada:** 11 pruebas automatizadas pasando (`pytest`) y compilación de producción Vite sin errores.
+Se incorpora el flujo completo de pre-validación ciudadana y verificación oficial en taquilla:
+- **Pre-carga de documentos con triple validación (`backend/app/services/upload_validator.py`):**
+  - Verifica extensión admitida (`PDF`, `JPG`, `PNG`), límite estricto de tamaño (`5 MB`) y **firma binaria real (*magic bytes*: `%PDF-`, `FFD8FF`, `89504E47`)** para rechazar archivos renombrados o corruptos.
+  - Almacena con identificador `UUID` y calcula huella **`SHA-256`**.
+- **Comprobante oficial con QR y resumen PDF (`backend/app/services/receipt_generator.py`):**
+  - Emite código único (`TRM-2026-XXXXXX`) respaldado con **firma criptográfica `HMAC-SHA256`**.
+  - Genera código **QR con corrección de errores alta (`ERROR_CORRECT_H`)** y blasón tricolor institucional incrustado en el centro.
+  - Construye dinámicamente el **PDF oficial descargable (`ReportLab`)** con cintillo tricolor, código QR, ruta de atención en taquilla y estatus de cada recaudo.
+- **Checklist interactivo y Verificador Taquilla (`PrevalidationChecklist.jsx`, `ReceiptVerifierView.jsx`):**
+  - Barra de progreso en tiempo real, marcado de recaudos listos, carga de archivos y pestaña **Verificar QR** para auditar comprobantes desde taquilla.
+- **Calidad verificada:** 13 pruebas automatizadas pasando (`pytest`) y compilación de producción Vite sin errores.
 
 ## Alcance
 
@@ -32,8 +32,8 @@ Se integra el bus simulado de interoperabilidad entre organismos del Estado con 
 | **I. Buscador y Catálogo Unificado** | ✅ Integrado | Búsqueda multicriterio, ventanillas institucionales y ficha estandarizada. |
 | **II. Motor Condicional ("Mi Caso Exacto")** | ✅ Integrado | Cuestionario dinámico con filtrado validado en servidor. |
 | **III. Interoperabilidad y Cero Duplicidad** | ✅ Integrado | Microservicio REST, perfil ciudadano con foto carnet y exoneración automática de copias. |
-| **IV. Checklist, Pre-carga, QR y PDF** | ⏳ Próxima entrega | Carga validada (*magic bytes* + `SHA-256`), comprobante QR y resumen PDF. |
-| **V. Backoffice Institucional** | ⏳ Pendiente | Panel autenticado JWT con versionado de requisitos. |
+| **IV. Checklist, Pre-carga, QR y PDF** | ✅ Integrado | Validación *magic bytes* + `SHA-256`, comprobante `HMAC`, verificador QR y PDF descargable. |
+| **V. Backoffice Institucional** | ⏳ Próxima entrega | Panel autenticado JWT (`RBAC`) con versionado inmutable y rediseño final. |
 
 ## Requerimientos del sistema
 
@@ -64,7 +64,7 @@ cd ../backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --reload --port 8000
 
-# Ejecutar suite completa (11 tests)
+# Ejecutar suite completa (13 tests)
 .venv/bin/pytest -v
 
 # 3. Frontend React + Vite (:5173)
@@ -73,5 +73,8 @@ npm install
 npm run dev
 ```
 
-### Cédulas simuladas de prueba
-- `V-18452910` (María Rodríguez) · `V-24891023` (Carlos Pérez) · `V-12304881` (Ana Gómez) · `V-29550114` (Luis Rivas)
+### Endpoints principales incorporados
+- `POST /api/v1/procedures/{slug}/requirements/{requirement_id}/upload` — Pre-carga validada de documentos.
+- `POST /api/v1/procedures/{slug}/prevalidate` — Emisión de comprobante QR firmado (`HMAC-SHA256`).
+- `GET /api/v1/receipts/{receipt_code}` — Verificación en taquilla del comprobante.
+- `GET /api/v1/receipts/{receipt_code}/pdf` — Descarga del resumen oficial en PDF.
