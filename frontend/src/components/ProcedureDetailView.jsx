@@ -10,7 +10,12 @@ import {
 import CaseQuestionnaire from "./CaseQuestionnaire.jsx";
 import InstitutionBadge from "./InstitutionBadge.jsx";
 
-export default function ProcedureDetailView({ procedure, onBack }) {
+export default function ProcedureDetailView({
+  procedure,
+  citizenProfile,
+  onChangeCitizen,
+  onBack,
+}) {
   const specs = [
     {
       icon: Clock,
@@ -102,7 +107,12 @@ export default function ProcedureDetailView({ procedure, onBack }) {
         </div>
       </div>
 
-      <CaseQuestionnaire key={procedure.slug} procedure={procedure} />
+      <CaseQuestionnaire
+        key={procedure.slug}
+        procedure={procedure}
+        citizenProfile={citizenProfile}
+        onChangeCitizen={onChangeCitizen}
+      />
     </section>
   );
 }

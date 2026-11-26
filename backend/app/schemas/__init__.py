@@ -1,5 +1,6 @@
 from app.schemas.procedures import (
     CatalogMetaOut,
+    CitizenInteropSummaryOut,
     ConditionalQuestionOut,
     EvaluateCaseRequest,
     EvaluateCaseResponse,
@@ -8,6 +9,7 @@ from app.schemas.procedures import (
     ProcedureDetailOut,
     ProcedureSummaryOut,
     QuestionOptionOut,
+    VerifiedDocumentOut,
 )
 
 __all__ = [
@@ -20,4 +22,6 @@ __all__ = [
     "EvaluateCaseRequest",
     "EvaluatedRequirementOut",
     "EvaluateCaseResponse",
+    "VerifiedDocumentOut",
+    "CitizenInteropSummaryOut",
 ]

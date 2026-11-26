@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" role="img" aria-label="Foto cédula Ana Gómez">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="200" fill="url(#bg3)"/>
+  <!-- Cabello ondulado -->
+  <path d="M36 82 C30 126 38 160 46 172 L114 172 C122 160 130 126 124 82 Z" fill="#3b2314"/>
+  <!-- Blusa formal -->
+  <path d="M18 200 C22 156 48 144 80 144 C112 144 138 156 142 200 Z" fill="#065f46"/>
+  <path d="M64 144 Q80 164 96 144 Z" fill="#ecfdf5"/>
+  <!-- Cuello y rostro -->
+  <rect x="69" y="122" width="22" height="25" rx="9" fill="#c98a63"/>
+  <ellipse cx="80" cy="88" rx="30" ry="37" fill="#d4956d"/>
+  <path d="M46 84 C47 45 64 37 80 37 C98 37 113 47 114 84 C104 65 92 58 80 58 C66 58 55 66 46 84 Z" fill="#3b2314"/>
+  <!-- Lentes y ojos -->
+  <rect x="57" y="79" width="19" height="13" rx="4" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+  <rect x="84" y="79" width="19" height="13" rx="4" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+  <line x1="76" y1="85" x2="84" y2="85" stroke="#1e293b" stroke-width="2.2"/>
+  <circle cx="66.5" cy="85.5" r="2.8" fill="#1e293b"/>
+  <circle cx="93.5" cy="85.5" r="2.8" fill="#1e293b"/>
+  <path d="M71 108 Q80 114 89 108" stroke="#7f2d2d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</svg>
