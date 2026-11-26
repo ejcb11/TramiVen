@@ -1,1 +1,35 @@
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+async function requestJson(path, options = {}) {
+  const response = await fetch(`${API_URL}${path}`, options);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || `Error HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
+export function fetchCatalogMeta() {
+  return requestJson("/api/v1/catalog/meta");
+}
+
+export function fetchProcedures({ q = "", institution = "", category = "" } = {}) {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  if (institution) params.set("institution", institution);
+  if (category) params.set("category", category);
+  const qs = params.toString();
+  return requestJson(`/api/v1/procedures${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchProcedureDetail(slug) {
+  return requestJson(`/api/v1/procedures/${encodeURIComponent(slug)}`);
+}
+
+export function evaluateProcedureCase(slug, answers, citizenId = null) {
+  return requestJson(`/api/v1/procedures/${encodeURIComponent(slug)}/evaluate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ answers, citizen_id: citizenId }),
+  });
+}
