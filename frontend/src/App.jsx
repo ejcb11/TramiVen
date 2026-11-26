@@ -204,6 +204,8 @@ export default function App() {
         {selectedProcedure ? (
           <ProcedureDetailView
             procedure={selectedProcedure}
+            citizenProfile={citizenProfile}
+            onChangeCitizen={handleCitizenChange}
             onBack={() => setSelectedProcedure(null)}
           />
         ) : activeTab === "institucional" ? (

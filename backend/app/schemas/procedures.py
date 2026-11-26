@@ -69,14 +69,14 @@ class CatalogMetaOut(BaseModel):
 
 
 class EvaluateCaseRequest(BaseModel):
-    """ Respuestas del ciudadano al cuestionario condicional 'Mi Caso Exacto'."""
+    """Respuestas del ciudadano al cuestionario condicional + documento opcional para interoperabilidad."""
 
     answers: dict[str, str]
     citizen_id: Optional[str] = None
 
 
 class EvaluatedRequirementOut(BaseModel):
-    """Recaudo aplicable al caso exacto del ciudadano."""
+    """Recaudo aplicable al caso exacto del ciudadano, enriquecido con estado de interoperabilidad."""
 
     id: int
     name: str
@@ -87,13 +87,43 @@ class EvaluatedRequirementOut(BaseModel):
     interop_doc_code: Optional[str] = None
     allowed_formats: str
     max_size_mb: int
+    validated_by_state: bool = False
+    issuing_entity: Optional[str] = None
+    validation_message: Optional[str] = None
+    verification_ref: Optional[str] = None
 
 
 class EvaluateCaseResponse(BaseModel):
-    """Lista filtrada de requisitos aplicables tras evaluar reglas condicionales."""
+    """Lista filtrada de requisitos con cruce de interoperabilidad estatal (Cero Duplicidad)."""
 
     procedure_slug: str
     version_number: int
     total_catalog_requirements: int
     applicable_count: int
+    interop_consulted: bool = False
+    interop_source: Optional[str] = None
+    citizen_id_masked: Optional[str] = None
+    citizen_name: Optional[str] = None
+    validated_by_state_count: int = 0
+    citizen_must_provide_count: int
     requirements: list[EvaluatedRequirementOut]
+
+
+class VerifiedDocumentOut(BaseModel):
+    """Documento ciudadano previamente validado por un ente estatal."""
+
+    doc_code: str
+    issuing_entity: str
+    verification_ref: str
+    message: str
+
+
+class CitizenInteropSummaryOut(BaseModel):
+    """Resumen de documentos estatales verificados para el Sector de Perfil Ciudadano."""
+
+    citizen_id: str
+    citizen_id_masked: str
+    full_name: str
+    photo_url: Optional[str] = None
+    source: str
+    verified_documents: list[VerifiedDocumentOut]

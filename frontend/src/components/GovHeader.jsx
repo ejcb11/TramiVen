@@ -11,10 +11,13 @@ import {
   UserCircle2,
 } from "lucide-react";
 
+import { fetchCitizenInterop } from "../api/client.js";
+import CitizenPhoto from "./citizen/CitizenPhoto.jsx";
+
 const DEMO_CITIZENS = [
-  { id: "V-18452910", name: "María Rodríguez", tag: "Cédula + RIF + Acta" },
-  { id: "V-24891023", name: "Carlos Pérez", tag: "Cédula + Cert. Médico" },
-  { id: "V-12304881", name: "Ana Gómez", tag: "Cédula + Título Univ." },
+  { id: "V-18452910", name: "María Rodríguez", photoUrl: "/citizens/v-18452910.svg", tag: "Cédula + RIF + Acta" },
+  { id: "V-24891023", name: "Carlos Pérez", photoUrl: "/citizens/v-24891023.svg", tag: "Cédula + Cert. Médico" },
+  { id: "V-12304881", name: "Ana Gómez", photoUrl: "/citizens/v-12304881.svg", tag: "Cédula + Título Univ." },
 ];
 
 const NAV_ITEMS = [
@@ -25,7 +28,7 @@ const NAV_ITEMS = [
 ];
 
 function normalizeCitizenDoc(raw) {
-  const cleaned = raw.trim().toUpperCase().replace(/\s+/g, "");
+  const cleaned = raw.trim().toUpperCase().replace(/\./g, "").replace(/\s+/g, "");
   if (!cleaned) return "";
   if (/^[VEJPG]-\d{5,10}$/.test(cleaned)) return cleaned;
   if (/^\d{5,10}$/.test(cleaned)) return `V-${cleaned}`;
@@ -67,23 +70,35 @@ export default function GovHeader({
     };
   }, [profileOpen]);
 
-  function handleSaveCustomCitizen(e) {
+  async function handleSaveCustomCitizen(e) {
     e.preventDefault();
     const normalized = normalizeCitizenDoc(docInput);
     if (!normalized) {
-      setInputError("Formato inválido. Usa ej. V-18452910 o solo números.");
+      setInputError("Formato inválido. Usa ej. V-18.452.910 o solo números.");
       return;
     }
     setInputError("");
     setDocInput(normalized);
-    const preset = DEMO_CITIZENS.find((c) => c.id === normalized);
-    onChangeCitizen(
-      preset || {
-        id: normalized,
-        name: "Ciudadano Identificado",
-        tag: "Consulta activa",
-      }
-    );
+
+    try {
+      const summary = await fetchCitizenInterop(normalized);
+      onChangeCitizen({
+        id: summary.citizen_id,
+        name: summary.full_name,
+        photoUrl: summary.photo_url || "/citizens/default.svg",
+        tag: `${summary.verified_documents.length} doc(s) validados`,
+      });
+    } catch {
+      const preset = DEMO_CITIZENS.find((c) => c.id === normalized);
+      onChangeCitizen(
+        preset || {
+          id: normalized,
+          name: "Ciudadano Identificado",
+          photoUrl: "/citizens/default.svg",
+          tag: "Consulta activa",
+        }
+      );
+    }
     setProfileOpen(false);
   }
 
@@ -189,7 +204,11 @@ export default function GovHeader({
               }`}
             >
               {citizenProfile ? (
-                <UserCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+                <CitizenPhoto
+                  photoUrl={citizenProfile.photoUrl}
+                  name={citizenProfile.name}
+                  className="w-7 h-7 rounded-lg border border-emerald-300/60"
+                />
               ) : (
                 <UserCircle2 className="w-4 h-4 text-blue-200 shrink-0" />
               )}
@@ -217,20 +236,27 @@ export default function GovHeader({
                 </div>
 
                 {citizenProfile && (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold text-emerald-950">
-                        {citizenProfile.name}
-                      </p>
-                      <p className="text-[11px] text-emerald-700 font-mono">
-                        {citizenProfile.id} · {citizenProfile.tag}
-                      </p>
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CitizenPhoto
+                        photoUrl={citizenProfile.photoUrl}
+                        name={citizenProfile.name}
+                        className="w-10 h-12 rounded-lg border border-emerald-300"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-emerald-950 truncate">
+                          {citizenProfile.name}
+                        </p>
+                        <p className="text-[11px] text-emerald-700 font-mono">
+                          {citizenProfile.id} · {citizenProfile.tag}
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={handleClearProfile}
                       title="Cerrar sesión ciudadana"
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
                     >
                       <LogOut className="w-4 h-4" />
                     </button>

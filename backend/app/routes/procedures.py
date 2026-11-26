@@ -8,15 +8,24 @@ from app.database import get_db
 from app.models import Institution, Procedure, ProcedureVersion
 from app.schemas import (
     CatalogMetaOut,
+    CitizenInteropSummaryOut,
     EvaluateCaseRequest,
     EvaluateCaseResponse,
     EvaluatedRequirementOut,
     ProcedureDetailOut,
     ProcedureSummaryOut,
+    VerifiedDocumentOut,
 )
-from app.services import evaluate_case_requirements
+from app.services import (
+    InteropLookupResult,
+    InteropServiceError,
+    evaluate_case_requirements,
+    fetch_citizen_interoperability,
+)
 
-router = APIRouter(prefix="/api/v1", tags=["Catálogo y Reglas Condicionales"])
+router = APIRouter(
+    prefix="/api/v1", tags=["Catálogo, Reglas Condicionales e Interoperabilidad"]
+)
 
 
 def _load_active_procedure_with_version(
@@ -115,13 +124,44 @@ def get_procedure_detail(slug: str, db: Session = Depends(get_db)):
     )
 
 
+@router.get(
+    "/interop/citizens/{citizen_id}",
+    response_model=CitizenInteropSummaryOut,
+)
+def get_citizen_interoperability_summary(citizen_id: str):
+    """Consulta documentos verificados por el Estado para un identificador ciudadano."""
+    try:
+        interop = fetch_citizen_interoperability(citizen_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except InteropServiceError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    return CitizenInteropSummaryOut(
+        citizen_id=interop.citizen_id,
+        citizen_id_masked=interop.citizen_id_masked,
+        full_name=interop.full_name,
+        photo_url=interop.photo_url,
+        source=interop.source,
+        verified_documents=[
+            VerifiedDocumentOut(
+                doc_code=doc["doc_code"],
+                issuing_entity=doc["issuing_entity"],
+                verification_ref=doc["verification_ref"],
+                message=doc["message"],
+            )
+            for doc in interop.verified_by_code.values()
+        ],
+    )
+
+
 @router.post("/procedures/{slug}/evaluate", response_model=EvaluateCaseResponse)
 def evaluate_procedure_case(
     slug: str,
     payload: EvaluateCaseRequest,
     db: Session = Depends(get_db),
 ):
-    """Evalúa las respuestas del ciudadano y genera solo los recaudos aplicables a su caso."""
+    """Evalúa reglas condicionales y cruza recaudos contra la API de interoperabilidad."""
     proc, current_version = _load_active_procedure_with_version(db, slug)
 
     try:
@@ -129,25 +169,57 @@ def evaluate_procedure_case(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    requirements_out = [
-        EvaluatedRequirementOut(
-            id=item.requirement.id,
-            name=item.requirement.name,
-            description=item.requirement.description,
-            is_mandatory=item.requirement.is_mandatory,
-            is_conditional=item.is_conditional,
-            applied_rule_label=item.applied_rule_label,
-            interop_doc_code=item.requirement.interop_doc_code,
-            allowed_formats=item.requirement.allowed_formats,
-            max_size_mb=item.requirement.max_size_mb,
+    interop_result: Optional[InteropLookupResult] = None
+    if payload.citizen_id and payload.citizen_id.strip():
+        try:
+            interop_result = fetch_citizen_interoperability(payload.citizen_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except InteropServiceError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    requirements_out: list[EvaluatedRequirementOut] = []
+    validated_count = 0
+
+    for item in evaluated:
+        req = item.requirement
+        matched_doc = (
+            interop_result.verified_by_code.get(req.interop_doc_code)
+            if (interop_result and req.interop_doc_code)
+            else None
         )
-        for item in evaluated
-    ]
+        is_validated = matched_doc is not None
+        if is_validated:
+            validated_count += 1
+
+        requirements_out.append(
+            EvaluatedRequirementOut(
+                id=req.id,
+                name=req.name,
+                description=req.description,
+                is_mandatory=req.is_mandatory,
+                is_conditional=item.is_conditional,
+                applied_rule_label=item.applied_rule_label,
+                interop_doc_code=req.interop_doc_code,
+                allowed_formats=req.allowed_formats,
+                max_size_mb=req.max_size_mb,
+                validated_by_state=is_validated,
+                issuing_entity=matched_doc["issuing_entity"] if matched_doc else None,
+                validation_message=matched_doc["message"] if matched_doc else None,
+                verification_ref=matched_doc["verification_ref"] if matched_doc else None,
+            )
+        )
 
     return EvaluateCaseResponse(
         procedure_slug=proc.slug,
         version_number=current_version.version_number,
         total_catalog_requirements=len(current_version.requirements),
         applicable_count=len(requirements_out),
+        interop_consulted=interop_result is not None,
+        interop_source=interop_result.source if interop_result else None,
+        citizen_id_masked=interop_result.citizen_id_masked if interop_result else None,
+        citizen_name=interop_result.full_name if interop_result else None,
+        validated_by_state_count=validated_count,
+        citizen_must_provide_count=len(requirements_out) - validated_count,
         requirements=requirements_out,
     )

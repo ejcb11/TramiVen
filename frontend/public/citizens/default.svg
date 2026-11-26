@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" role="img" aria-label="Foto cédula ciudadano">
+  <rect width="160" height="200" fill="#e2e8f0"/>
+  <circle cx="80" cy="78" r="32" fill="#94a3b8"/>
+  <path d="M22 200 C26 152 50 136 80 136 C110 136 134 152 138 200 Z" fill="#64748b"/>
+</svg>

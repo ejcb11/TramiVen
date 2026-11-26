@@ -30,6 +30,15 @@ export function evaluateProcedureCase(slug, answers, citizenId = null) {
   return requestJson(`/api/v1/procedures/${encodeURIComponent(slug)}/evaluate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ answers, citizen_id: citizenId }),
+    body: JSON.stringify({
+      answers,
+      citizen_id: citizenId && citizenId.trim() ? citizenId.trim() : null,
+    }),
   });
+}
+
+export function fetchCitizenInterop(citizenId) {
+  return requestJson(
+    `/api/v1/interop/citizens/${encodeURIComponent(citizenId.trim())}`
+  );
 }
