@@ -10,18 +10,19 @@
 
 **VEN·TRÁMITES** es una aplicación web diseñada como **fuente única y dinámica de requisitos para trámites públicos**. Centraliza fichas técnicas estandarizadas, evalúa cuestionarios condicionales (*"Mi Caso Exacto"*) para eliminar la ambigüedad en los recaudos solicitados e integra una arquitectura de **interoperabilidad estatal** para evitar la duplicidad documental antes de acudir a taquilla.
 
-### Arquitectura Modular Inicial (Entrega 1)
+### Avance Actual (Entrega 2 — Modelo de Datos Relacional y Seeds)
 
-El repositorio se estructura en servicios desacoplados y de jerarquía corta para facilitar el mantenimiento, las pruebas y el despliegue en contenedores:
-
-- `backend/` — API REST principal en **Python + FastAPI + SQLAlchemy** (configuración centralizada por variables de entorno y soporte para **PostgreSQL 16**).
-- `interop/` — Microservicio REST independiente que simula el bus de interoperabilidad entre organismos del Estado.
-- `frontend/` — Cliente web *mobile-first* construido con **React 18 + Vite 6 + Tailwind CSS v4**.
-- `docs/ARCHITECTURE.md` — Diagrama Entidad-Relación (DER) del modelo de datos versionado y diagrama de secuencia del flujo de interoperabilidad.
+Sobre la arquitectura base contenedorizada se integró la capa de persistencia en **SQLAlchemy 2.x** (compatible con **PostgreSQL 16** y **SQLite**):
+- **7 entidades relacionales (`backend/app/models/entities.py`):** `Institution`, `OfficialUser` (con hash `bcrypt`), `Procedure`, `ProcedureVersion` (versionado histórico inmutable `v1`, `v2`...), `ConditionalQuestion`, `Requirement` (con soporte a condiciones y códigos de interoperabilidad) y `PrevalidationReceipt`.
+- **Carga inicial idempotente (`backend/seeds/seed_data.py`):**
+  - **4 organismos públicos:** `SAIME`, `SENIAT`, `SAREN` e `INTT`.
+  - **5 trámites reales completos:** *Cédula de Identidad*, *Pasaporte Ordinario*, *Inscripción/Actualización de RIF*, *Protocolización de Título Universitario* y *Licencia para Conducir* (cada uno con 3 preguntas dinámicas y sus requisitos generales y condicionales).
+  - **3 cuentas institucionales** para administración en Backoffice.
+- **Pruebas automatizadas (`backend/tests/test_models_and_seeds.py`):** verificación de integridad e idempotencia con `pytest`.
 
 ## Alcance
 
-El prototipo contempla la integración progresiva de cinco módulos esenciales:
+El sistema abarca cinco módulos esenciales:
 1. **Buscador Inteligente y Catálogo Unificado** con fichas técnicas estandarizadas por institución.
 2. **Motor de Reglas Condicionales ("Mi Caso Exacto")** basado en 2 a 4 preguntas dinámicas por trámite.
 3. **Módulo de Interoperabilidad y Cero Duplicidad** vía API REST simulada por identificador ciudadano.
@@ -34,7 +35,7 @@ El prototipo contempla la integración progresiva de cinco módulos esenciales:
 - **Opción de desarrollo local directo:**
   - `Python` >= 3.12 (con `venv` y `pip`)
   - `Node.js` >= 20 y `npm` >= 9
-  - `PostgreSQL` 16 *(o `SQLite` 3 para entorno rápido de desarrollo local mediante `DATABASE_URL`)*
+  - `PostgreSQL` 16 *(o `SQLite` 3 en desarrollo local vía `DATABASE_URL`)*
 
 ## Paso a paso de instalación / despliegue
 
@@ -44,27 +45,25 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Servicios disponibles:
-- **Portal Web (Frontend):** `http://localhost:5173`
-- **API Principal (Swagger/OpenAPI):** `http://localhost:8000/docs`
-- **API Mock de Interoperabilidad:** `http://localhost:8001/docs`
-- **Base de Datos PostgreSQL:** `localhost:5432`
-
-### 2. Ejecución en entorno local de desarrollo
+### 2. Ejecución local y carga de datos (`Seeds`)
 
 ```bash
-# Servicio de Interoperabilidad (:8001)
-cd interop
+# Backend Principal y carga idempotente del catálogo (:8000)
+cd backend
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m seeds.seed_data
+.venv/bin/uvicorn app.main:app --reload --port 8000
+
+# Ejecución de pruebas automatizadas del modelo y seeds
+.venv/bin/pytest -v
+
+# Servicio Mock de Interoperabilidad (:8001)
+cd ../interop
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app:app --reload --port 8001
 
-# Backend Principal (:8000)
-cd backend
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --reload --port 8000
-
 # Frontend React + Vite (:5173)
-cd frontend
+cd ../frontend
 npm install
 npm run dev
 ```
