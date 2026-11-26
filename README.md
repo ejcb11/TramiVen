@@ -16,7 +16,10 @@ La plataforma ofrece una experiencia ciudadana guiada en **4 pasos** (`Procedure
 
 ### Arquitectura y Modelo de Datos
 
-Los diagramas completos del **Modelo Entidad-Relación (DER)** y el **Flujo de la API de Interoperabilidad** se encuentran documentados en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Los diagramas visuales en alta definición del **Modelo Entidad-Relación (DER)** y el **Flujo de la API de Interoperabilidad** se encuentran documentados en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (renderizados en gráficos vectoriales SVG en [`docs/diagrams/`](docs/diagrams/)):
+
+- 📊 **[Diagrama Entidad-Relación (DER)](docs/diagrams/der-modelo-datos.svg):** Estructura relacional de 7 entidades (Instituciones, Trámites, Versiones inmutables, Reglas condicionales, Recaudos, Comprobantes y Usuarios).
+- 🔄 **[Flujo de Interoperabilidad y Cero Duplicidad](docs/diagrams/flujo-interoperabilidad.svg):** Secuencia paso a paso entre el Frontend, FastAPI Core, Microservicio Interop Mock y base de datos con exoneración automática de recaudos.
 
 ```text
 repositorio_tramites/

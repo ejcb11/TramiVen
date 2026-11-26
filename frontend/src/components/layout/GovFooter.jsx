@@ -46,6 +46,26 @@ export default function GovFooter({ institutions = [], onNavigate }) {
                 </button>
               </li>
             ))}
+            <li className="pt-2 border-t border-white/10">
+              <a
+                href="/diagrams/der-modelo-datos.svg"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 transition"
+              >
+                📊 Modelo Entidad-Relación (DER)
+              </a>
+            </li>
+            <li>
+              <a
+                href="/diagrams/flujo-interoperabilidad.svg"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 transition"
+              >
+                🔄 Flujo de Interoperabilidad API
+              </a>
+            </li>
           </ul>
         </div>
       </div>
