@@ -6,6 +6,7 @@ import {
   Home,
   LockKeyhole,
   LogOut,
+  QrCode,
   ShieldCheck,
   UserCheck,
   UserCircle2,
@@ -23,7 +24,8 @@ const DEMO_CITIZENS = [
 const NAV_ITEMS = [
   { key: "inicio", label: "Inicio", icon: Home },
   { key: "entes", label: "Entes Públicos", icon: Building2 },
-  { key: "catalogo", label: "Catálogo de Trámites", icon: FileSearch },
+  { key: "catalogo", label: "Catálogo", icon: FileSearch },
+  { key: "verificar", label: "Verificar QR", icon: QrCode },
   { key: "institucional", label: "Acceso Funcionario", icon: LockKeyhole },
 ];
 

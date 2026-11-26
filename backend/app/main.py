@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, SessionLocal, engine
-from app.routes import procedures_router
+from app.routes import prevalidation_router, procedures_router
 from seeds.seed_data import seed_database
 
 
@@ -34,6 +34,7 @@ app.add_middleware(
 )
 
 app.include_router(procedures_router)
+app.include_router(prevalidation_router)
 
 
 @app.get("/health", tags=["Sistema"])

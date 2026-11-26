@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
-  FileCheck2,
-  FileText,
   Filter,
   Network,
   RotateCcw,
@@ -10,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { evaluateProcedureCase } from "../api/client.js";
+import PrevalidationChecklist from "./PrevalidationChecklist.jsx";
 
 const QUICK_TEST_IDS = [
   { id: "V-18452910", label: "V-18452910 (María)" },
@@ -99,11 +98,11 @@ export default function CaseQuestionnaire({
           </div>
           <div>
             <h3 className="text-lg font-bold text-slate-900">
-              Mi Caso Exacto + Interoperabilidad (Cero Duplicidad)
+              Mi Caso Exacto · Interoperabilidad y Pre-validación
             </h3>
             <p className="text-xs text-slate-600">
-              Responde estas {questions.length} preguntas y vincula tu cédula para
-              descartar copias físicas que el Estado ya posee.
+              Responde estas {questions.length} preguntas, valida qué documentos
+              ya posee el Estado, sube tus recaudos y descarga tu QR / PDF.
             </p>
           </div>
         </div>
@@ -114,7 +113,6 @@ export default function CaseQuestionnaire({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Bloque de Identificador Ciudadano para Interoperabilidad */}
         <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
           <div className="flex items-start gap-2.5">
             <Network className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
@@ -123,9 +121,8 @@ export default function CaseQuestionnaire({
                 Verificación Interoperable entre Entes (Opcional · Recomendado)
               </p>
               <p className="text-xs text-blue-800/90">
-                Si ya te identificaste arriba en tu Perfil Ciudadano o ingresas tu
-                cédula aquí, consultaremos automáticamente SAIME, SENIAT, SAREN,
-                INTT y Registro Civil.
+                Con tu cédula consultamos automáticamente SAIME, SENIAT, SAREN,
+                INTT y Registro Civil para exonerarte de copias físicas.
               </p>
             </div>
           </div>
@@ -138,7 +135,7 @@ export default function CaseQuestionnaire({
                 setCitizenIdInput(e.target.value);
                 setEvaluation(null);
               }}
-              placeholder="Ej: V-18452910 (deja vacío si solo quieres consultar sin cédula)"
+              placeholder="Ej: V-18452910 (deja vacío si solo deseas consultar sin cédula)"
               className="flex-1 px-3.5 py-2 rounded-xl border border-blue-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
             <div className="flex flex-wrap items-center gap-1.5">
@@ -163,7 +160,6 @@ export default function CaseQuestionnaire({
           </div>
         </div>
 
-        {/* Preguntas Condicionales Dinámicas */}
         <div className="space-y-5">
           {questions.map((question, idx) => (
             <div key={question.id} className="space-y-2.5">
@@ -213,7 +209,7 @@ export default function CaseQuestionnaire({
             <Filter className="w-4 h-4" />
             {loading
               ? "Consultando reglas e interoperabilidad..."
-              : "Generar mis requisitos exactos"}
+              : "Generar mi checklist exacto"}
           </button>
 
           {answeredCount > 0 && (
@@ -230,8 +226,7 @@ export default function CaseQuestionnaire({
       </form>
 
       {evaluation && (
-        <div className="pt-5 border-t border-slate-200 space-y-4">
-          {/* Tablero Resumen de Cero Duplicidad */}
+        <div className="pt-5 border-t border-slate-200 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
               <p className="text-[11px] font-semibold text-slate-500 uppercase">
@@ -284,76 +279,12 @@ export default function CaseQuestionnaire({
             </div>
           )}
 
-          <ul className="space-y-3">
-            {evaluation.requirements.map((req, index) => (
-              <li
-                key={req.id}
-                className={`rounded-xl border p-4 flex items-start gap-3 transition ${
-                  req.validated_by_state
-                    ? "border-emerald-300 bg-emerald-50/50"
-                    : "border-slate-200 bg-white"
-                }`}
-              >
-                <div
-                  className={`w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${
-                    req.validated_by_state ? "bg-emerald-600" : "bg-slate-900"
-                  }`}
-                >
-                  {req.validated_by_state ? "✓" : index + 1}
-                </div>
-
-                <div className="flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-slate-900">
-                      {req.name}
-                    </h4>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {req.validated_by_state ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                          <FileCheck2 className="w-3.5 h-3.5" />
-                          Validado vía {req.issuing_entity}
-                        </span>
-                      ) : (
-                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                          Debes aportar este documento
-                        </span>
-                      )}
-
-                      {req.is_conditional ? (
-                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                          Según tu caso: {req.applied_rule_label}
-                        </span>
-                      ) : (
-                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                          Requisito general
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-600">{req.description}</p>
-
-                  {req.validated_by_state ? (
-                    <div className="rounded-lg bg-emerald-100/70 border border-emerald-200 px-3 py-2 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">{req.validation_message}</span>
-                      <span className="font-mono text-[11px] text-emerald-800">
-                        Ref: {req.verification_ref}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-500">
-                      <span className="inline-flex items-center gap-1">
-                        <FileText className="w-3 h-3" />
-                        Formatos admitidos: {req.allowed_formats.toUpperCase()} ·
-                        Peso máx: {req.max_size_mb} MB
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <PrevalidationChecklist
+            procedure={procedure}
+            answers={answers}
+            citizenId={citizenIdInput}
+            evaluation={evaluation}
+          />
         </div>
       )}
     </div>
