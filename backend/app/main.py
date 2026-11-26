@@ -1,12 +1,28 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.database import Base, SessionLocal, engine
+from app.routes import procedures_router
+from seeds.seed_data import seed_database
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Inicializa tablas y sincroniza seeds base de manera idempotente."""
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        seed_database(db)
+    yield
+
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
+    version="0.2.0",
     description="Fuente única y dinámica de requisitos para trámites públicos.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -16,6 +32,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(procedures_router)
 
 
 @app.get("/health", tags=["Sistema"])
