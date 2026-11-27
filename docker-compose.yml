@@ -1,7 +1,8 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: tramites_postgres
+    container_name: tramiven_postgres
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -14,38 +15,70 @@ services:
       test: ["CMD-SHELL", "pg_isready -U postgres -d tramites_db"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   interop:
     build: ./interop
-    container_name: tramites_interop_mock
+    container_name: tramiven_interop_mock
+    restart: unless-stopped
     ports:
       - "8001:8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
   backend:
     build: ./backend
-    container_name: tramites_backend
+    container_name: tramiven_backend
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/tramites_db
       INTEROP_API_URL: http://interop:8001
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-ven-tramites-docker-dev-secret-min-32-bytes}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-tramiven-docker-dev-secret-min-32-bytes}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "8000:8000"
+    volumes:
+      - backend_uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
       interop:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
 
   frontend:
     build: ./frontend
-    container_name: tramites_frontend
+    container_name: tramiven_frontend
+    restart: unless-stopped
     environment:
-      VITE_API_URL: http://localhost:8000
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
     ports:
       - "5173:5173"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:
+  backend_uploads:
