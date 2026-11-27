@@ -1,6 +1,6 @@
 # Arquitectura del Sistema y Modelo de Datos
 
-Este documento describe la arquitectura técnica, el diseño relacional y el flujo de integración de **VEN·TRÁMITES (Gestor Digital de Trámites Públicos)** para la interoperabilidad del Estado venezolano (*Hackathon Venezuela Innova 2026*).
+Este documento describe la arquitectura técnica, el diseño relacional y el flujo de integración de **TramiVen (Gestor Digital de Trámites Públicos)** para la interoperabilidad del Estado venezolano (*Hackathon Venezuela Innova 2026*).
 
 ---
 
@@ -163,3 +163,56 @@ sequenceDiagram
 ```
 
 </details>
+
+---
+
+## 3. Fila Cero: Gestión Digital de Turnos (módulo integrado)
+
+**Fila Cero** completa el ciclo de atención ciudadana: **TramiVen** resuelve el *antes* (qué llevar, qué ya validó el Estado) y **Fila Cero** el *durante* (pedir turno remoto, seguirlo en tiempo real y pasar a taquilla sin hacer cola física). Comparte backend (FastAPI), base de datos y autenticación JWT, pero tiene su propia **entrada web autónoma** (`/fila-cero.html`) con tres secciones: *Mi turno* (ciudadano), *Sala de espera* (pantalla pública) y *Operador de taquilla*.
+
+### 3.1 Máquina de estados del turno
+
+![Máquina de estados del turno](diagrams/fila-cero-estados-turno.svg)
+
+| Estado visible | Valor persistido | Cómo se alcanza |
+|---|---|---|
+| **En espera** | `waiting` | Al solicitar el turno. |
+| **Próximo** | `waiting` (derivado) | Cuando faltan ≤ N turnos (`notify_threshold`, 3 por defecto): dispara la alerta de proximidad. |
+| **En atención** | `in_service` | El operador pulsa *Llamar siguiente*: se asigna taquilla y se emite la alerta de turno. *Re-llamar* repite el aviso. |
+| **Atendido** | `attended` | El operador marca la atención como finalizada. |
+| **Ausente** | `absent` | El operador marca que el ciudadano no se presentó. |
+| **Cancelado** | `cancelled` | Cancelación por el ciudadano (en espera) o por el operador. |
+
+### 3.2 Entidades
+
+| Tabla | Propósito |
+|---|---|
+| `queue_services` | Servicios de atención (serie A/B/C), tiempo promedio base y umbral de aviso `N`. |
+| `queue_desks` | Taquillas, cada una asignada a un servicio. |
+| `queue_tickets` | Turnos: código único (`B-014`), cédula, canal de contacto, estado y tiempos. Puede vincularse a un comprobante `TRM-2026-…` de TramiVen (`receipt_code`). |
+| `queue_notifications` | Bitácora de alertas (proximidad, turno, re-llamado) por canal; los canales externos se **simulan**. |
+
+### 3.3 Reglas de negocio clave
+
+- **Sin duplicidad:** una cédula no puede tener dos turnos activos (`waiting`/`in_service`) en el mismo servicio (HTTP `409`).
+- **Espera dinámica:** `personas delante × promedio ÷ taquillas activas` (+ medio turno si hay atención en curso). El promedio es el real de los últimos 10 turnos atendidos del servicio (o el valor base si hay menos de 3).
+- **Tiempo real:** `GET /api/v1/queue/tickets/{code}/stream` (Server-Sent Events). Si se pierde la conexión, el navegador reintenta solo y la interfaz cae a *polling* cada 4 s; el ciudadano también puede **recuperar su turno con la cédula** (`GET /api/v1/queue/tickets?cedula=…`).
+- **Privacidad:** pantallas públicas y búsquedas solo exponen la cédula enmascarada (`V-18***910`).
+- **Integración con trámites:** el botón *Pedir turno en taquilla* del comprobante QR abre Fila Cero con el comprobante enlazado; el operador ve el trámite y el código `TRM-…` del ciudadano en turno.
+
+### 3.4 Endpoints principales (`/docs` en Swagger para el detalle completo)
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/queue/services` | Público | Servicios, personas en espera y espera estimada. |
+| `POST` | `/api/v1/queue/tickets` | Público | Solicita un turno (`409` si ya hay uno activo). |
+| `GET` | `/api/v1/queue/tickets?cedula=` | Público | Recupera turnos activos (reconexión). |
+| `GET` | `/api/v1/queue/tickets/{code}` | Público | Estado, posición y alertas del turno. |
+| `GET` | `/api/v1/queue/tickets/{code}/stream` | Público | Seguimiento en vivo (SSE). |
+| `POST` | `/api/v1/queue/tickets/{code}/cancel` | Público | Cancela un turno en espera. |
+| `GET` | `/api/v1/queue/board` | Público | Datos de la pantalla de sala de espera. |
+| `GET` | `/api/v1/queue/desks` | JWT | Taquillas, turno actual y cola. |
+| `POST` | `/api/v1/queue/desks/{id}/call-next` | JWT | Llamar siguiente. |
+| `POST` | `/api/v1/queue/desks/{id}/recall` | JWT | Re-llamar turno. |
+| `POST` | `/api/v1/queue/desks/{id}/attend` | JWT | Marcar atendido. |
+| `POST` | `/api/v1/queue/desks/{id}/absent` | JWT | Marcar ausente (`{"cancel": true}` para cancelar). |

@@ -549,6 +549,72 @@ def build_flow_svg():
 </svg>"""
     return svg
 
+
+# -------------------------------------------------------------
+# 3. DIAGRAMA DE ESTADOS DEL TURNO (FILA CERO)
+# -------------------------------------------------------------
+def build_queue_states_svg():
+    def state(x, y, w, h, title, sub, color, derived=False):
+        dash = ' stroke-dasharray="6,4"' if derived else ""
+        return (
+            f'<g filter="url(#sh)"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#1e293b" '
+            f'stroke="{color}" stroke-width="2.5"{dash} />'
+            f'<text x="{x + w / 2}" y="{y + 32}" font-size="17" font-weight="800" fill="{color}" text-anchor="middle">{title}</text>'
+            f'<text x="{x + w / 2}" y="{y + 54}" font-size="11" fill="#cbd5e1" text-anchor="middle">{sub}</text></g>'
+        )
+
+    def arrow(d, color, label, lx, ly, lw=170, marker="a"):
+        return (
+            f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2.4" marker-end="url(#{marker})" />'
+            f'<rect x="{lx}" y="{ly - 14}" width="{lw}" height="22" rx="5" fill="#0f172a" stroke="{color}" stroke-width="1" />'
+            f'<text x="{lx + lw / 2}" y="{ly + 1}" font-size="10.5" font-weight="600" fill="#f8fafc" text-anchor="middle">{label}</text>'
+        )
+
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="100%" height="100%" '
+        'style="background-color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;">',
+        '<defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1e3a8a"/>'
+        '<stop offset="50%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>'
+        '<filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>'
+        '<marker id="a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L8 5L0 9z" fill="#38bdf8"/></marker>'
+        '<marker id="ag" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L8 5L0 9z" fill="#34d399"/></marker>'
+        '<marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L8 5L0 9z" fill="#fb7185"/></marker>'
+        '<marker id="ay" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L8 5L0 9z" fill="#fbbf24"/></marker></defs>',
+        '<rect x="30" y="25" width="1220" height="65" rx="8" fill="url(#g)"/>',
+        '<text x="55" y="65" font-size="22" font-weight="700" fill="#fff">FILA CERO | MÁQUINA DE ESTADOS DEL TURNO</text>',
+        '<text x="880" y="65" font-size="14" fill="#fef9c3">Gestión digital de turnos · TramiVen</text>',
+        # inicio
+        '<circle cx="80" cy="260" r="14" fill="#e2e8f0"/>',
+        '<text x="52" y="300" font-size="11" fill="#94a3b8">Solicitud de turno</text>',
+        state(150, 215, 190, 80, "EN ESPERA", "waiting · fila FIFO por servicio", "#94a3b8"),
+        state(430, 215, 200, 80, "PRÓXIMO", "estado derivado: faltan ≤ N turnos", "#fbbf24", derived=True),
+        state(740, 215, 200, 80, "EN ATENCIÓN", "in_service · taquilla asignada", "#34d399"),
+        state(1020, 120, 190, 80, "ATENDIDO", "attended · cierre exitoso", "#38bdf8"),
+        state(1020, 310, 190, 80, "AUSENTE", "absent · no se presentó", "#fb7185"),
+        state(560, 470, 200, 80, "CANCELADO", "cancelled · ciudadano u operador", "#94a3b8"),
+        arrow("M94 260 L150 260", "#e2e8f0", "POST /tickets", 70, 235, 100),
+        arrow("M340 255 L430 255", "#fbbf24", "faltan ≤ N", 342, 232, 86, "ay"),
+        arrow("M630 255 L740 255", "#34d399", "Llamar siguiente", 626, 232, 120, "ag"),
+        arrow("M240 215 C240 150 740 150 800 215", "#34d399", "Llamar siguiente (cola corta)", 360, 160, 200, "ag"),
+        arrow("M940 235 L1020 170", "#38bdf8", "Marcar atendido", 925, 190, 110),
+        arrow("M940 275 L1020 335", "#fb7185", "Marcar ausente", 930, 330, 105, "ar"),
+        arrow("M840 215 C840 160 900 160 880 215", "#fbbf24", "Re-llamar", 780, 120, 80, "ay"),
+        arrow("M245 295 C245 420 420 500 560 510", "#94a3b8", "Ciudadano cancela", 250, 440, 140),
+        arrow("M840 295 C840 420 780 480 760 510", "#94a3b8", "Operador cancela", 800, 430, 130),
+        arrow("M530 295 C530 380 600 440 640 470", "#94a3b8", "Ciudadano cancela", 450, 390, 130),
+    ]
+    # alertas
+    parts += [
+        '<g transform="translate(40,580)"><rect width="1200" height="95" rx="10" fill="#1e293b" stroke="#334155"/>',
+        '<text x="20" y="26" font-size="12.5" font-weight="700" fill="#fbbf24">NOTIFICACIONES AUTOMÁTICAS</text>',
+        '<text x="20" y="50" font-size="11.5" fill="#cbd5e1">① Alerta de proximidad (una sola vez por turno): cuando faltan ≤ N turnos (N configurable por servicio, 3 por defecto).</text>',
+        '<text x="20" y="70" font-size="11.5" fill="#cbd5e1">② Alerta de turno exacto con número de taquilla; cada re-llamado emite una nueva alerta. Canales: pantalla en vivo (SSE), Telegram, WhatsApp, SMS o correo (simulados).</text>',
+        '<text x="20" y="88" font-size="11.5" fill="#cbd5e1">Regla anti-duplicidad: una cédula no puede tener 2 turnos activos (EN ESPERA / EN ATENCIÓN) en el mismo servicio. Un turno cerrado permite solicitar otro.</text></g>',
+        "</svg>",
+    ]
+    return "".join(parts)
+
+
 def main():
     der_path = os.path.join(DOCS_DIR, "der-modelo-datos.svg")
     flow_path = os.path.join(DOCS_DIR, "flujo-interoperabilidad.svg")
@@ -560,6 +626,11 @@ def main():
     with open(flow_path, "w", encoding="utf-8") as f:
         f.write(build_flow_svg())
     print(f"Generado: {flow_path}")
+
+    queue_path = os.path.join(DOCS_DIR, "fila-cero-estados-turno.svg")
+    with open(queue_path, "w", encoding="utf-8") as f:
+        f.write(build_queue_states_svg())
+    print(f"Generado: {queue_path}")
 
 if __name__ == "__main__":
     main()

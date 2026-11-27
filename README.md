@@ -1,8 +1,8 @@
 # repositorio_tramites
 
-**VEN·TRÁMITES — Gestor Digital de Trámites Públicos**
+**TramiVen — Gestor Digital de Trámites Públicos y Turnos (Fila Cero)**
 
-> **Hackathon Venezuela Innova 2026** · Fuente única y dinámica de requisitos para trámites públicos, motor condicional *"Mi Caso Exacto"*, carpeta ciudadana interoperable (*Cero Duplicidad*), comprobante verificable QR/PDF y Backoffice institucional versionado.
+> **Hackathon Venezuela Innova 2026** · Plataforma integral de atención ciudadana que unifica en un solo flujo funcional dos retos complementarios: **TramiVen** (fuente única de requisitos con motor condicional *"Mi Caso Exacto"*, interoperabilidad *Cero Duplicidad*, comprobante verificable QR/PDF y Backoffice institucional) + **Fila Cero** (gestión digital de turnos en tiempo real, alertas de proximidad, sala de espera pública y panel de operador de taquilla).
 
 ## Participantes
 
@@ -10,43 +10,76 @@
 
 ## Descripción del proyecto
 
-**VEN·TRÁMITES** resuelve los tres factores críticos que provocan rechazos y traslados innecesarios en la gestión de trámites administrativos: la **información dispersa**, la **duplicidad documental** entre entes del mismo Estado y la **ausencia de una fuente única de verdad**.
+**TramiVen** ataca el ciclo completo de la atención pública en Venezuela:
 
-La plataforma ofrece una experiencia ciudadana guiada en **4 pasos** (`ProcedureWizard`), una **Carpeta Ciudadana Digital** con retrato tipo carnet e interoperabilidad en tiempo real, un **Verificador Oficial de Comprobantes QR** para taquilla y un **Panel Administrativo Institucional (Backoffice)** autenticado con `JWT` y versionado inmutable.
+1. **Antes de ir a la oficina (Portal TramiVen):** elimina la información dispersa, la duplicidad documental entre organismos y los rechazos en taquilla mediante una experiencia guiada en **4 pasos** (`ProcedureWizard`), una **Carpeta Ciudadana Digital** con retrato tipo carnet e interoperabilidad en tiempo real, un **Verificador Oficial de Comprobantes QR** y un **Backoffice Institucional** autenticado con `JWT` y versionado inmutable.
+2. **Durante la atención en oficina (Módulo Fila Cero):** elimina las colas físicas permitiendo solicitar turno remoto o presencial, seguir el avance en vivo (SSE), recibir notificaciones automáticas al acercarse el turno y gestionar el flujo desde taquilla.
+
+### Fila Cero: gestión digital de turnos (módulo integrado)
+
+**Fila Cero** funciona como una **sección autónoma** con su propia entrada web ([`/fila-cero.html`](http://localhost:5173/fila-cero.html)), compartiendo backend FastAPI, base de datos PostgreSQL 16 y autenticación institucional `JWT` con el portal principal:
+
+| Sección | URL local | Para quién |
+|---|---|---|
+| **Mi turno** | `http://localhost:5173/fila-cero.html#/` | Ciudadano: elige servicio, recibe código único (`B-014`), posición y tiempo estimado dinámico; seguimiento en vivo (SSE con respaldo *polling*), alertas y recuperación del turno por cédula. |
+| **Sala de espera** | `http://localhost:5173/fila-cero.html#/pantalla` | Pantalla pública tipo TV: últimos turnos llamados, taquillas activas y personas en espera por servicio. |
+| **Operador de taquilla** | `http://localhost:5173/fila-cero.html#/operador` | Funcionario (sesión única compartida con Backoffice): *Llamar siguiente*, *Re-llamar*, *Marcar atendido*, *Marcar ausente* y *Cancelar*. |
+
+**Integración real de extremo a extremo:**
+- Al generar el comprobante QR en el Paso 4 de TramiVen, el botón **"Pedir turno en taquilla (Fila Cero)"** abre Fila Cero vinculado automáticamente al código `TRM-2026-…` (sin volver a tipear los datos del ciudadano).
+- En la taquilla, el operador ve el trámite y un enlace directo al **Verificador Oficial QR** del comprobante pre-validado del ciudadano que está atendiendo.
+- Cumple todos los lineamientos del reto: 3 servicios y 4 taquillas preconfiguradas, bloqueo de turnos activos duplicados por cédula y servicio (`409`), estados *En espera / Próximo / En atención / Atendido / Ausente / Cancelado*, alertas automáticas a *N* turnos y en el turno exacto con número de taquilla (SSE + canales WhatsApp, SMS, Telegram y correo **simulados**) y reconexión resiliente por cédula.
 
 ### Arquitectura y Modelo de Datos
 
-Los diagramas visuales en alta definición del **Modelo Entidad-Relación (DER)** y el **Flujo de la API de Interoperabilidad** se encuentran documentados en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (renderizados en gráficos vectoriales SVG en [`docs/diagrams/`](docs/diagrams/)):
+Los diagramas vectoriales en alta definición se encuentran documentados en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) y disponibles en [`docs/diagrams/`](docs/diagrams/) (así como en enlaces directos desde el pie de página de la aplicación web):
 
-- 📊 **[Diagrama Entidad-Relación (DER)](docs/diagrams/der-modelo-datos.svg):** Estructura relacional de 7 entidades (Instituciones, Trámites, Versiones inmutables, Reglas condicionales, Recaudos, Comprobantes y Usuarios).
-- 🔄 **[Flujo de Interoperabilidad y Cero Duplicidad](docs/diagrams/flujo-interoperabilidad.svg):** Secuencia paso a paso entre el Frontend, FastAPI Core, Microservicio Interop Mock y base de datos con exoneración automática de recaudos.
+- 📊 **[Diagrama Entidad-Relación (DER)](docs/diagrams/der-modelo-datos.svg):** Estructura relacional de entidades (Instituciones, Trámites, Versiones inmutables, Reglas condicionales, Recaudos, Comprobantes y Usuarios).
+- 🔄 **[Flujo de Interoperabilidad y Cero Duplicidad](docs/diagrams/flujo-interoperabilidad.svg):** Secuencia entre Frontend, FastAPI Core, Microservicio Interop Mock y base de datos con exoneración automática de copias.
+- 🎫 **[Máquina de Estados del Turno (Fila Cero)](docs/diagrams/fila-cero-estados-turno.svg):** Ciclo de vida del turno, alertas automáticas de proximidad/llamado y regla anti-duplicidad.
 
 ```text
 repositorio_tramites/
-├── backend/                     # API Principal (Python + FastAPI + SQLAlchemy 2.x)
+├── backend/                     # API Principal (Python 3.12 + FastAPI + SQLAlchemy 2.x)
 │   ├── app/
 │   │   ├── config.py            # Configuración tipada (.env) vía Pydantic Settings
-│   │   ├── database.py          # Conexión PostgreSQL 16 / SQLite local
-│   │   ├── main.py              # Entrada FastAPI, CORS e inicialización idempotente
-│   │   ├── models/entities.py   # 7 tablas ORM (Instituciones, Trámites, Versiones, Reglas...)
-│   │   ├── routes/              # procedures.py, prevalidation.py, backoffice.py
-│   │   ├── schemas/             # Validación estricta Pydantic v2
+│   │   ├── database.py          # Conexión PostgreSQL 16 (pool_pre_ping) / SQLite local
+│   │   ├── main.py              # Entrada FastAPI, CORS configurable e inicialización idempotente
+│   │   ├── models/              # entities.py (7 tablas Trámites) + queue_entities.py (4 tablas Fila Cero)
+│   │   ├── routes/              # procedures.py, prevalidation.py, backoffice.py, queue.py (Fila Cero)
+│   │   ├── schemas/             # Validación estricta Pydantic v2 (incluye cédula V/E, nombre y teléfono)
 │   │   └── services/            # rules_engine, interop_client, upload_validator,
-│   │                            # receipt_generator, auth_service
-│   ├── seeds/seed_data.py       # Carga inicial (4 organismos, 5 trámites reales, 3 cuentas)
-│   └── tests/                   # 16 pruebas automatizadas con pytest
+│   │                            # receipt_generator, auth_service, queue_service
+│   ├── seeds/                   # seed_data.py (4 entes, 5 trámites, 3 cuentas) +
+│   │                            # queue_seed.py (3 servicios, 4 taquillas, cola de demo)
+│   ├── tests/                   # 27 pruebas automatizadas con pytest
+│   ├── Dockerfile               # Imagen Python 3.12-slim + .dockerignore
 ├── interop/                     # Microservicio REST Mock de Interoperabilidad (:8001)
-│   ├── app.py                   # Endpoints de consulta interinstitucional
+│   ├── app.py                   # Endpoints de consulta interinstitucional + /health
 │   └── data.py                  # Expedientes ciudadanos simulados y fotos carnet
 ├── frontend/                    # Cliente Web Mobile-First (React 18 + Vite 6 + Tailwind v4)
-│   ├── public/logos/            # Logos oficiales (SAIME, SAREN, INTT, SENIAT, Escudo QR)
+│   ├── public/logos/            # Isotipo TramiVen (tramiven-mark.svg) + SAIME, SAREN, INTT, SENIAT
 │   ├── public/citizens/         # Retratos tipo carnet asociados por número de cédula
-│   └── src/components/          # layout, home, institutions, catalog, citizen,
-│                                # procedure (Wizard 4 pasos), verifier, backoffice
-├── docs/ARCHITECTURE.md         # DER y diagrama de secuencia de interoperabilidad
-├── docker-compose.yml           # Orquestación PostgreSQL 16 + Interop + Backend + Frontend
+│   ├── public/diagrams/         # Diagramas SVG accesibles con 1 clic en la demo
+│   ├── index.html               # Entrada principal: Portal TramiVen
+│   ├── fila-cero.html           # Entrada autónoma: Fila Cero (Turnos / Pantalla / Operador)
+│   ├── Dockerfile               # Imagen node:22-slim + .dockerignore
+│   └── src/                     # components/ (portal, Brand, CedulaInput V/E) y fila/ (Fila Cero)
+├── docs/ARCHITECTURE.md         # DER, interoperabilidad, máquina de estados y referencia API
+├── docker-compose.yml           # Orquestación PostgreSQL 16 + Interop + Backend + Frontend (healthchecks)
 └── .env.example                 # Plantilla pública de variables de entorno
 ```
+
+### Endpoints Principales de la API (`/docs` en Swagger)
+
+| Módulo | Método y Ruta | Descripción |
+|---|---|---|
+| **Catálogo y Reglas** | `GET /api/v1/procedures` · `POST /api/v1/procedures/{slug}/evaluate` | Búsqueda unificada, motor *"Mi Caso Exacto"* y cruce *Cero Duplicidad* contra `:8001`. |
+| **Pre-carga y QR/PDF** | `POST /api/v1/procedures/{slug}/requirements/{id}/upload` · `POST .../prevalidate` | Validación *magic bytes* + `SHA-256`, emisión de comprobante `HMAC-SHA256` y descarga PDF (`GET /api/v1/receipts/{code}/pdf`). |
+| **Backoffice (JWT)** | `POST /api/v1/backoffice/login` · `POST /api/v1/backoffice/procedures` | Autenticación `JWT`, aislamiento `RBAC` por institución y versionado `v1 → v2`. |
+| **Fila Cero (Público)** | `GET /api/v1/queue/services` · `POST /api/v1/queue/tickets` · `GET /api/v1/queue/tickets?cedula=` | Consulta de espera, emisión de turno (`409` si duplicado), recuperación por cédula y tablero público (`/board`). |
+| **Fila Cero (Tiempo real)** | `GET /api/v1/queue/tickets/{code}/stream` · `POST /api/v1/queue/tickets/{code}/cancel` | Stream *Server-Sent Events* (SSE) de posición/alertas y cancelación por el ciudadano. |
+| **Fila Cero (Operador JWT)** | `GET /api/v1/queue/desks` · `POST /api/v1/queue/desks/{id}/{call-next,recall,attend,absent}` | Gestión completa de taquilla con enlace directo al comprobante pre-validado. |
 
 ### Seguridad e Integridad de Datos
 
@@ -54,7 +87,8 @@ repositorio_tramites/
 2. **Validación Triple de Pre-carga:** verificación de extensión admitida (`PDF`, `JPG`, `PNG`), peso máximo (`5 MB`) y **firma binaria real (*magic bytes*: `%PDF-`, `FFD8FF`, `89504E47`)**, almacenamiento con `UUID` y huella criptográfica `SHA-256`.
 3. **Autenticidad en Taquilla (`HMAC-SHA256`):** cada comprobante `TRM-2026-...` incorpora firma `HMAC-SHA256` y código QR con corrección de errores alta (`ERROR_CORRECT_H`) verificable en línea.
 4. **Control de Acceso Institucional (`JWT` + `RBAC`):** contraseñas con `bcrypt` en tiempo constante, tokens `HS256` conformes a **RFC 7518 (≥ 32 bytes)** y aislamiento por organismo (`admin_saime` solo administra SAIME; `superadmin` administra todos los entes).
-5. **Privacidad y Prevención de Inyección:** enmascaramiento de cédula en comprobantes (`V-18***910`) y sanitización de rutas contra *Path Traversal / SSRF*.
+5. **Validación Estricta de Formularios (Frontend + Pydantic v2):** selector de documento **`V` / `E`** (*Venezolano / Extranjero*) con entrada estrictamente numérica (`5` a `9` dígitos), bloqueo de números en nombre completo, bloqueo de letras en teléfonos WhatsApp/SMS (`+58`) y bloqueo anti-duplicidad (`409`) de turnos activos.
+6. **Privacidad y Prevención de Inyección:** enmascaramiento de cédula en comprobantes y pantallas públicas (`V-18***910`) y sanitización de rutas contra *Path Traversal / SSRF*.
 
 ## Alcance
 
@@ -65,9 +99,15 @@ repositorio_tramites/
 | **III. Interoperabilidad y Cero Duplicidad** | ✅ Completado | Microservicio REST simulado, Carpeta Ciudadana con foto carnet por cédula y exoneración automática de copias físicas. |
 | **IV. Checklist, Pre-carga, QR y PDF** | ✅ Completado | Checklist interactivo, pre-carga con validación de *magic bytes* + `SHA-256`, verificador QR de taquilla y resumen PDF (`ReportLab`). |
 | **V. Backoffice Institucional** | ✅ Completado | Interfaz autenticada `JWT` organizada en 3 pestañas con creación de trámites, edición de reglas y versionado histórico (`v1 → v2`). |
+| **VI. Fila Cero · Gestión Digital de Turnos** | ✅ Completado | Entrada autónoma (`/fila-cero.html`), espera dinámica, seguimiento en vivo (SSE), sala de espera pública, panel de operador, alertas de proximidad y enlace directo desde el comprobante QR. |
 
 ### Datos de Prueba Incluidos (`Seeds`)
 
+- **Fila Cero (se cargan automáticamente al iniciar el backend):**
+  - **3 servicios:** `A` Información General · `B` Recepción de Documentos · `C` Entrega de Certificados.
+  - **4 taquillas:** Taquilla 1 (A), Taquilla 2 y 3 (B), Taquilla 4 (C), con 8 turnos en espera y 2 ya atendidos para que la demo arranque con movimiento real.
+  - **Operador de taquilla:** inicia sesión en `#/operador` con cualquier cuenta de funcionario (p. ej. `superadmin` / `admin2026`).
+  - **Guion de demo sugerido (3–5 min):** (1) pre-validar un trámite en TramiVen y emitir el QR → (2) pulsar *"Pedir turno en taquilla (Fila Cero)"* en el servicio **B** → (3) abrir `#/pantalla` en otra pestaña → (4) llamar y atender turnos desde *Taquilla 2* en `#/operador` → (5) verificar la alerta automática de proximidad (a 3 turnos) y de turno exacto sin recargar, más el cierre como *Atendido*.
 - **5 Trámites Reales (4 Instituciones):**
   1. `SAIME` — *Cédula de Identidad (Primera vez o Renovación)*
   2. `SAIME` — *Pasaporte Ordinario*
@@ -78,7 +118,7 @@ repositorio_tramites/
   - `V-18452910` — *María Fernanda Rodríguez* (Cédula SAIME + RIF SENIAT + Acta Registro Civil)
   - `V-24891023` — *Carlos Eduardo Pérez* (Cédula SAIME + Certificado Médico Vial + Licencia previa)
   - `V-12304881` — *Ana Gabriela Gómez* (Cédula SAIME + RIF SENIAT + Título SAREN + Certificación MPPEU)
-- **Credenciales de Funcionarios (Pestaña "Acceso Funcionario"):**
+- **Credenciales de Funcionarios (Pestaña "Funcionarios" y "Fila Cero → Operador de taquilla"):**
   - `superadmin` / `admin2026` *(Administrador General — todos los organismos)*
   - `admin_saime` / `saime2026` *(Coordinador SAIME)*
   - `admin_seniat` / `seniat2026` *(Coordinador SENIAT)*
@@ -107,8 +147,9 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Servicios disponibles tras iniciar:
-- **Aplicación Web Ciudadana y Backoffice:** `http://localhost:5173`
+Servicios disponibles tras iniciar (con `healthcheck` automático y volúmenes persistentes):
+- **Portal TramiVen (Ciudadano y Backoffice):** `http://localhost:5173`
+- **Fila Cero (Mi turno, Sala de espera y Operador):** `http://localhost:5173/fila-cero.html`
 - **API Principal (Documentación Swagger):** `http://localhost:8000/docs`
 - **API Mock de Interoperabilidad (Swagger):** `http://localhost:8001/docs`
 - **PostgreSQL 16:** `localhost:5432`
@@ -137,9 +178,9 @@ npm run dev
 ### Ejecución de Pruebas Automatizadas y Verificación de Build
 
 ```bash
-# Suite completa de 16 pruebas (modelos, catálogo, reglas, interoperabilidad, QR/PDF y backoffice JWT/RBAC)
+# Suite completa de 27 pruebas (modelos, catálogo, reglas, interoperabilidad, QR/PDF, backoffice JWT/RBAC y Fila Cero)
 cd backend && .venv/bin/pytest -v
 
-# Compilación de producción del frontend
+# Compilación de producción de ambas entradas (index.html + fila-cero.html)
 cd ../frontend && npm run build
 ```
