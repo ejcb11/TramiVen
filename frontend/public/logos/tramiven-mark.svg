@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Logo TramiVen — Escudo documental verificado">
+  <defs>
+    <linearGradient id="tvNavy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#061531"/>
+      <stop offset="55%" stop-color="#0d2a5e"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="tvCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="tvSeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <clipPath id="tvShieldClip">
+      <path d="M34 32 H94 V67 C94 86.5 80 99 64 105.5 C48 99 34 86.5 34 67 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Base institucional -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tvNavy)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="none" stroke="#93c5fd" stroke-opacity="0.32" stroke-width="2"/>
+
+  <!-- Esquinas de encuadre QR minimalistas -->
+  <g fill="none" stroke="#93c5fd" stroke-opacity="0.55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 30 V18 H30"/>
+    <path d="M98 18 H110 V30"/>
+    <path d="M18 98 V110 H30"/>
+  </g>
+
+  <!-- Arco de 8 estrellas -->
+  <g fill="#fde047">
+    <circle cx="41" cy="24.5" r="1.7"/>
+    <circle cx="47.2" cy="21.2" r="1.85"/>
+    <circle cx="54" cy="19" r="1.95"/>
+    <circle cx="60.7" cy="18" r="2.05"/>
+    <circle cx="67.3" cy="18" r="2.05"/>
+    <circle cx="74" cy="19" r="1.95"/>
+    <circle cx="80.8" cy="21.2" r="1.85"/>
+    <circle cx="87" cy="24.5" r="1.7"/>
+  </g>
+
+  <!-- Escudo documental central -->
+  <path d="M34 32 H94 V67 C94 86.5 80 99 64 105.5 C48 99 34 86.5 34 67 Z" fill="url(#tvCard)"/>
+  <g clip-path="url(#tvShieldClip)">
+    <!-- Cintillo tricolor venezolano -->
+    <rect x="34" y="32" width="60" height="5.5" fill="#facc15"/>
+    <rect x="34" y="37.5" width="60" height="5" fill="#1d4ed8"/>
+    <rect x="34" y="42.5" width="60" height="4.5" fill="#dc2626"/>
+  </g>
+  <path d="M34 32 H94 V67 C94 86.5 80 99 64 105.5 C48 99 34 86.5 34 67 Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- Monograma TV estilizado / líneas de expediente -->
+  <path d="M45 57 H65 M55 57 V81" fill="none" stroke="#0b2249" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M67 57 L74.5 76 L82 57" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sello digital de verificación -->
+  <circle cx="89" cy="91" r="17.5" fill="#061531"/>
+  <circle cx="89" cy="91" r="15" fill="url(#tvSeal)"/>
+  <path d="M81.8 91.2 L86.8 96.2 L96.8 85.8" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

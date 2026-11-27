@@ -28,6 +28,7 @@ import {
   normalizeCitizenDoc,
 } from "../../utils/citizen.js";
 import { getInstitutionTheme } from "../institutions/theme.js";
+import CedulaInput from "../ui/CedulaInput.jsx";
 import ChecklistStep from "./ChecklistStep.jsx";
 import ReceiptStep from "./ReceiptStep.jsx";
 
@@ -88,6 +89,10 @@ export default function ProcedureWizard({
       setEvaluating(true);
       setEvalError("");
       const cleanRaw = citizenIdInput.trim();
+      if (cleanRaw && !normalizeCitizenDoc(cleanRaw)) {
+        setEvalError("Cédula inválida. Elige V o E e ingresa entre 5 y 9 dígitos numéricos.");
+        return;
+      }
       const result = await evaluateProcedureCase(
         procedure.slug,
         answers,
@@ -366,15 +371,16 @@ export default function ProcedureWizard({
             </div>
 
             <div className="flex flex-col md:flex-row md:items-center gap-2.5">
-              <input
-                type="text"
+              <CedulaInput
                 value={citizenIdInput}
-                onChange={(e) => {
-                  setCitizenIdInput(e.target.value);
+                onChange={(nextVal) => {
+                  setCitizenIdInput(nextVal);
                   setEvaluation(null);
+                  if (evalError) setEvalError("");
                 }}
-                placeholder="Ej: V-18452910 (opcional)"
-                className="flex-1 px-4 py-2.5 rounded-xl bg-white ring-1 ring-blue-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                placeholder="18452910 (opcional)"
+                ringClass="ring-blue-300 focus-within:ring-blue-600"
+                className="flex-1"
               />
               <div className="flex flex-wrap gap-1.5">
                 {DEMO_CITIZENS.map((c) => (

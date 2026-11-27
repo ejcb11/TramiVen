@@ -16,6 +16,7 @@ import {
   normalizeCitizenDoc,
 } from "../../utils/citizen.js";
 import CitizenPhoto from "./CitizenPhoto.jsx";
+import CedulaInput from "../ui/CedulaInput.jsx";
 
 export default function CitizenDrawer({ open, onClose, profile, onChangeProfile }) {
   const [docInput, setDocInput] = useState("");
@@ -38,7 +39,7 @@ export default function CitizenDrawer({ open, onClose, profile, onChangeProfile 
   async function activate(rawId) {
     const normalized = normalizeCitizenDoc(rawId);
     if (!normalized) {
-      setError("Formato inválido. Usa V-18452910, V18452910 o solo números.");
+      setError("Cédula inválida. Elige V o E e ingresa entre 5 y 9 dígitos numéricos.");
       return;
     }
     try {
@@ -179,24 +180,23 @@ export default function CitizenDrawer({ open, onClose, profile, onChangeProfile 
             className="space-y-3"
           >
             <label className="text-xs font-bold uppercase tracking-wider text-slate-500" htmlFor="citizen-doc">
-              {profile ? "Cambiar de ciudadano" : "Número de cédula"}
+              {profile ? "Cambiar de ciudadano (V / E)" : "Número de cédula (V / E · solo números)"}
             </label>
             <div className="flex gap-2">
-              <input
+              <CedulaInput
                 id="citizen-doc"
-                type="text"
                 value={docInput}
-                onChange={(event) => {
-                  setDocInput(event.target.value);
+                onChange={(nextVal) => {
+                  setDocInput(nextVal);
                   if (error) setError("");
                 }}
-                placeholder="Ej: V-18452910"
-                className="flex-1 px-4 py-2.5 rounded-xl bg-white ring-1 ring-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                placeholder="18452910"
+                className="flex-1"
               />
               <button
                 type="submit"
                 disabled={loading || !docInput.trim()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gov-900 hover:bg-gov-800 disabled:bg-slate-300 text-white text-sm font-semibold cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gov-900 hover:bg-gov-800 disabled:bg-slate-300 text-white text-sm font-semibold cursor-pointer disabled:cursor-not-allowed shrink-0"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 Consultar
