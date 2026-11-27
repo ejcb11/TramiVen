@@ -1,3 +1,5 @@
+import { playChime } from "./notifications.js";
+
 export const STATUS_STYLES = {
   waiting: { chip: "bg-slate-100 text-slate-700 ring-slate-300", dot: "bg-slate-400" },
   next: { chip: "bg-amber-100 text-amber-800 ring-amber-300", dot: "bg-amber-500" },
@@ -24,21 +26,6 @@ export function formatTime(iso) {
   return new Date(iso).toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
 }
 
-export function beep() {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Ctx();
-    [880, 1175].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freq;
-      gain.gain.value = 0.08;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.18);
-      osc.stop(ctx.currentTime + i * 0.18 + 0.15);
-    });
-  } catch {
-    /* Audio no disponible */
-  }
+export function beep(kind = "turn") {
+  return playChime(kind);
 }

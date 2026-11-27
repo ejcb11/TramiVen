@@ -30,6 +30,7 @@ import MobileBottomNav from "./components/layout/MobileBottomNav.jsx";
 import ProcedureWizard from "./components/procedure/ProcedureWizard.jsx";
 import SectionHeading from "./components/ui/SectionHeading.jsx";
 import ReceiptVerifierView from "./components/verifier/ReceiptVerifierView.jsx";
+import GlobalQueueNotifier from "./fila/GlobalQueueNotifier.jsx";
 import { buildProfileFromSummary } from "./utils/citizen.js";
 import { usePwaStatus } from "./utils/pwa.js";
 
@@ -416,6 +417,8 @@ export default function App() {
       </main>
 
       <GovFooter institutions={meta.institutions} onNavigate={handleNavigate} />
+
+      <GlobalQueueNotifier />
 
       <MobileBottomNav
         items={MOBILE_PORTAL_DOCK}

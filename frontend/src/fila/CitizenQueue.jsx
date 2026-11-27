@@ -2,10 +2,15 @@ import { useEffect, useState } from "react";
 import { Loader2, QrCode, Search, Send, Ticket } from "lucide-react";
 import CedulaInput from "../components/ui/CedulaInput.jsx";
 import { createTicket, fetchQueueServices, recoverTickets } from "./api.js";
+import {
+  getActiveTicketCode,
+  getNotificationPermission,
+  requestDesktopNotificationPermission,
+  setActiveTicketCode,
+  unlockAudio,
+} from "./notifications.js";
 import TicketTracker from "./TicketTracker.jsx";
 import { StatusChip } from "./ui.jsx";
-
-const STORAGE_KEY = "fila_ticket_code";
 
 const CHANNELS = [
   { value: "web", label: "Solo en esta pantalla", placeholder: "" },
@@ -47,7 +52,7 @@ export default function CitizenQueue() {
   const profile = readProfile();
 
   const [trackedCode, setTrackedCode] = useState(() =>
-    receiptParam ? "" : localStorage.getItem(STORAGE_KEY) || ""
+    receiptParam ? "" : getActiveTicketCode()
   );
   const [services, setServices] = useState([]);
   const [form, setForm] = useState({
@@ -78,14 +83,14 @@ export default function CitizenQueue() {
   }, [trackedCode]);
 
   function track(code) {
-    localStorage.setItem(STORAGE_KEY, code);
+    setActiveTicketCode(code);
     setTrackedCode(code);
     setRecovered(null);
     setError("");
   }
 
   function reset() {
-    localStorage.removeItem(STORAGE_KEY);
+    setActiveTicketCode("");
     setTrackedCode("");
     setRecovered(null);
   }
@@ -135,6 +140,10 @@ export default function CitizenQueue() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    unlockAudio();
+    if (getNotificationPermission() === "default") {
+      requestDesktopNotificationPermission();
+    }
     const cedulaDigits = getCedulaDigits(form.cedula);
     if (cedulaDigits.length < 5 || cedulaDigits.length > 9) {
       setError("La cédula debe tener entre 5 y 9 dígitos numéricos.");

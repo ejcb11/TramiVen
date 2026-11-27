@@ -13,6 +13,7 @@ import Brand from "../components/layout/Brand.jsx";
 import MobileBottomNav from "../components/layout/MobileBottomNav.jsx";
 import { usePwaStatus } from "../utils/pwa.js";
 import CitizenQueue from "./CitizenQueue.jsx";
+import GlobalQueueNotifier from "./GlobalQueueNotifier.jsx";
 import OperatorPanel from "./OperatorPanel.jsx";
 import PublicBoard from "./PublicBoard.jsx";
 
@@ -165,6 +166,9 @@ export default function FilaApp() {
           </div>
         </footer>
       )}
+
+      {/* Monitor global de avisos sonoros y de escritorio */}
+      <GlobalQueueNotifier />
 
       {/* Barra inferior flotante estilo app Android (<1024px) */}
       <MobileBottomNav
