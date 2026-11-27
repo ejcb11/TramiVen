@@ -30,6 +30,28 @@
 - En la taquilla, el operador ve el trámite y un enlace directo al **Verificador Oficial QR** del comprobante pre-validado del ciudadano que está atendiendo.
 - Cumple todos los lineamientos del reto: 3 servicios y 4 taquillas preconfiguradas, bloqueo de turnos activos duplicados por cédula y servicio (`409`), estados *En espera / Próximo / En atención / Atendido / Ausente / Cancelado*, alertas automáticas a *N* turnos y en el turno exacto con número de taquilla (SSE + canales WhatsApp, SMS, Telegram y correo **simulados**) y reconexión resiliente por cédula.
 
+### Demostración Visual (Videos y Capturas)
+
+#### Recorrido en Escritorio (Portal TramiVen + Interoperabilidad + Fila Cero)
+
+![Video Demo Escritorio — TramiVen + Fila Cero](docs/media/demo-escritorio.mp4)
+
+| Portada TramiVen y Carpeta Ciudadana | Ventanilla Institucional (SAIME) |
+|---|---|
+| ![Portada TramiVen en escritorio](docs/media/escritorio-inicio.png) | ![Ventanilla institucional SAIME](docs/media/escritorio-ente-saime.png) |
+
+| Cero Duplicidad (Registro Civil / SAIME) | Fila Cero vinculado a comprobante QR + selector `V`/`E` |
+|---|---|
+| ![Validación automática Cero Duplicidad](docs/media/escritorio-cero-duplicidad.png) | ![Fila Cero en escritorio vinculado a QR](docs/media/escritorio-fila-cero.png) |
+
+#### Recorrido Móvil / App PWA (Dock Flotante estilo Android)
+
+![Video Demo Móvil PWA — TramiVen + Fila Cero](docs/media/demo-movil.mp4)
+
+| Entes 2×2 + Dock Android | Cero Duplicidad Móvil | Fila Cero + QR vinculado | Turno en vivo (SSE + Alertas) |
+|---|---|---|---|
+| ![Vista móvil organismos 2x2](docs/media/movil-organismos.png) | ![Cero duplicidad en móvil](docs/media/movil-cero-duplicidad.png) | ![Fila Cero móvil vinculado a QR](docs/media/movil-fila-cero-vinculado.png) | ![Turno en vivo y alertas móvil](docs/media/movil-turno-en-vivo.png) |
+
 ### Arquitectura y Modelo de Datos
 
 Los diagramas vectoriales en alta definición se encuentran documentados en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) y disponibles en [`docs/diagrams/`](docs/diagrams/) (así como en enlaces directos desde el pie de página de la aplicación web):
@@ -65,7 +87,7 @@ repositorio_tramites/
 │   ├── fila-cero.html           # Entrada autónoma: Fila Cero (Turnos / Pantalla / Operador)
 │   ├── Dockerfile               # Imagen node:22-slim + .dockerignore
 │   └── src/                     # components/ (portal, Brand, CedulaInput V/E) y fila/ (Fila Cero)
-├── docs/ARCHITECTURE.md         # DER, interoperabilidad, máquina de estados y referencia API
+├── docs/                        # ARCHITECTURE.md, diagrams/ (3 SVGs) y media/ (videos + capturas)
 ├── docker-compose.yml           # Orquestación PostgreSQL 16 + Interop + Backend + Frontend (healthchecks)
 └── .env.example                 # Plantilla pública de variables de entorno
 ```
