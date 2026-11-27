@@ -16,6 +16,7 @@ from app.schemas.queue import (
 )
 from app.services import queue_service as qs
 from app.services.auth_service import get_current_official
+from app.services.rate_limiter import enforce_ticket_rate_limit
 
 router = APIRouter(prefix="/api/v1/queue", tags=["Fila Cero · Turnos"])
 
@@ -37,6 +38,7 @@ def list_services(db: Session = Depends(get_db)):
     response_model=TicketOut,
     status_code=201,
     summary="Solicitar turno (remoto o presencial)",
+    dependencies=[Depends(enforce_ticket_rate_limit)],
 )
 def request_ticket(payload: CreateTicketRequest, db: Session = Depends(get_db)):
     ticket = qs.create_ticket(db, payload)

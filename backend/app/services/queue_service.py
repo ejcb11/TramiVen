@@ -6,6 +6,7 @@ from typing import Optional
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import PrevalidationReceipt, Procedure
@@ -307,9 +308,16 @@ def create_ticket(db: Session, payload: CreateTicketRequest) -> QueueTicket:
         status="waiting",
     )
     db.add(ticket)
-    db.flush()
-    refresh_proximity_alerts(db, service)
-    db.commit()
+    try:
+        db.flush()
+        refresh_proximity_alerts(db, service)
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Conflicto de concurrencia al asignar turno. Intenta nuevamente en un instante.",
+        ) from exc
     db.refresh(ticket)
     return ticket
 

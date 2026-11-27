@@ -33,6 +33,7 @@ from app.services import (
     get_current_official,
     verify_password,
 )
+from app.services.rate_limiter import enforce_login_rate_limit
 
 router = APIRouter(prefix="/api/v1/backoffice", tags=["Backoffice Institucional"])
 
@@ -190,7 +191,11 @@ def _build_backoffice_detail(
     )
 
 
-@router.post("/login", response_model=LoginResponse)
+@router.post(
+    "/login",
+    response_model=LoginResponse,
+    dependencies=[Depends(enforce_login_rate_limit)],
+)
 def login_official(payload: LoginRequest, db: Session = Depends(get_db)):
     """Autentica a un funcionario institucional y emite su token JWT."""
     user = db.scalar(
