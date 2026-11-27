@@ -141,7 +141,7 @@ def build_receipt_pdf_bytes(summary: dict[str, Any]) -> bytes:
     c.rect(0, height - 92, width, 82, stroke=0, fill=1)
     c.setFillColorRGB(1, 1, 1)
     c.setFont("Helvetica-Bold", 15)
-    c.drawString(40, height - 42, "VEN-TRAMITES | COMPROBANTE DE PRE-VALIDACION")
+    c.drawString(40, height - 42, "TRAMIVEN | COMPROBANTE DE PRE-VALIDACION")
     c.setFont("Helvetica", 9)
     c.drawString(
         40,

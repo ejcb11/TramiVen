@@ -5,7 +5,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, SessionLocal, engine
-from app.routes import backoffice_router, prevalidation_router, procedures_router
+from app.routes import (
+    backoffice_router,
+    prevalidation_router,
+    procedures_router,
+    queue_router,
+)
 from seeds.seed_data import seed_database
 
 
@@ -20,14 +25,17 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
-    description="Fuente única y dinámica de requisitos para trámites públicos.",
+    version="0.3.0",
+    description=(
+        "Fuente única y dinámica de requisitos para trámites públicos (TramiVen) "
+        "integrada con Fila Cero: gestión digital de turnos de atención ciudadana."
+    ),
     lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -36,6 +44,7 @@ app.add_middleware(
 app.include_router(procedures_router)
 app.include_router(prevalidation_router)
 app.include_router(backoffice_router)
+app.include_router(queue_router)
 
 
 @app.get("/health", tags=["Sistema"])
