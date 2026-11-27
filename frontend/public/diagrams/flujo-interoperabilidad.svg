@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 880" width="100%" height="100%" style="background-color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <linearGradient id="flowHeaderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="50%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="fShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.4" />
+    </filter>
+    <marker id="fArrowBlue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="fArrowGreen" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#34d399" />
+    </marker>
+    <marker id="fArrowPurple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#c084fc" />
+    </marker>
+  </defs>
+
+  <!-- Banner Superior -->
+  <rect x="30" y="25" width="1220" height="65" rx="8" fill="url(#flowHeaderGrad)" />
+  <text x="55" y="65" font-size="22" font-weight="700" fill="#ffffff">FLUJO DE INTEROPERABILIDAD Y CERO DUPLICIDAD</text>
+  <text x="910" y="65" font-size="14" font-weight="500" fill="#e0e7ff">Arquitectura de Integración Interinstitucional</text>
+
+  <!-- CABECERAS DE CARRILES (SWIMLANES) -->
+  <!-- 1. CIUDADANO / SPA -->
+  <g transform="translate(60, 110)">
+    <rect width="250" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+    <circle cx="35" cy="30" r="18" fill="#0284c7" />
+    <text x="27" y="36" font-size="18" fill="#fff">👤</text>
+    <text x="65" y="28" font-size="14" font-weight="700" fill="#38bdf8">CIUDADANO</text>
+    <text x="65" y="46" font-size="11" fill="#94a3b8">Frontend SPA (React/Vite)</text>
+    <line x1="125" y1="60" x2="125" y2="730" stroke="#334155" stroke-width="2" stroke-dasharray="4,4" />
+  </g>
+
+  <!-- 2. FASTAPI BACKEND -->
+  <g transform="translate(370, 110)">
+    <rect width="250" height="60" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="2" />
+    <circle cx="35" cy="30" r="18" fill="#4f46e5" />
+    <text x="27" y="36" font-size="18" fill="#fff">⚡</text>
+    <text x="65" y="28" font-size="14" font-weight="700" fill="#818cf8">GESTOR CORE API</text>
+    <text x="65" y="46" font-size="11" fill="#94a3b8">FastAPI Backend (:8000)</text>
+    <line x1="125" y1="60" x2="125" y2="730" stroke="#334155" stroke-width="2" stroke-dasharray="4,4" />
+  </g>
+
+  <!-- 3. BASE DE DATOS -->
+  <g transform="translate(680, 110)">
+    <rect width="250" height="60" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+    <circle cx="35" cy="30" r="18" fill="#d97706" />
+    <text x="27" y="36" font-size="18" fill="#fff">🗄️</text>
+    <text x="65" y="28" font-size="14" font-weight="700" fill="#fbbf24">POSTGRESQL DB</text>
+    <text x="65" y="46" font-size="11" fill="#94a3b8">Catálogo, Versiones y Reglas</text>
+    <line x1="125" y1="60" x2="125" y2="730" stroke="#334155" stroke-width="2" stroke-dasharray="4,4" />
+  </g>
+
+  <!-- 4. MICROSERVICIO INTEROP -->
+  <g transform="translate(980, 110)">
+    <rect width="250" height="60" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="2" />
+    <circle cx="35" cy="30" r="18" fill="#059669" />
+    <text x="27" y="36" font-size="18" fill="#fff">🏛️</text>
+    <text x="65" y="28" font-size="14" font-weight="700" fill="#34d399">INTEROP MOCK API</text>
+    <text x="65" y="46" font-size="11" fill="#94a3b8">SAIME, SENIAT, INTT (:8001)</text>
+    <line x1="125" y1="60" x2="125" y2="730" stroke="#334155" stroke-width="2" stroke-dasharray="4,4" />
+  </g>
+
+  <!-- ================= PASOS DEL FLUJO ================= -->
+
+  <!-- PASO 1: Selección y cuestionario -->
+  <g transform="translate(0, 200)">
+    <line x1="185" y1="0" x2="495" y2="0" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#fArrowBlue)" />
+    <rect x="200" y="-32" width="280" height="26" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1" />
+    <text x="210" y="-15" font-size="11" font-weight="600" fill="#f8fafc">1. POST /procedures/{slug}/evaluate (Cédula + Respuestas)</text>
+  </g>
+
+  <!-- PASO 2: Consulta DB Versión Activa -->
+  <g transform="translate(0, 260)">
+    <line x1="495" y1="0" x2="805" y2="0" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#fArrowBlue)" />
+    <rect x="520" y="-32" width="260" height="26" rx="5" fill="#1e293b" stroke="#fbbf24" stroke-width="1" />
+    <text x="530" y="-15" font-size="11" font-weight="600" fill="#fbbf24">2. SQL: Versión activa + Preguntas + Recaudos</text>
+  </g>
+
+  <!-- PASO 3: Retorno DB -->
+  <g transform="translate(0, 310)">
+    <line x1="805" y1="0" x2="495" y2="0" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#fArrowBlue)" />
+    <rect x="540" y="-30" width="220" height="24" rx="5" fill="#1e293b" />
+    <text x="550" y="-14" font-size="11" fill="#cbd5e1">3. Recordsets: Rules &amp; Requirements</text>
+  </g>
+
+  <!-- CAJA PROCESAMIENTO MOTOR DE REGLAS -->
+  <g transform="translate(415, 345)" filter="url(#fShadow)">
+    <rect width="160" height="52" rx="6" fill="#312e81" stroke="#818cf8" stroke-width="1.5" />
+    <text x="14" y="22" font-size="11" font-weight="700" fill="#c7d2fe">⚙️ MOTOR DE REGLAS</text>
+    <text x="14" y="38" font-size="10" fill="#a5b4fc">Evalúa condición exacta</text>
+  </g>
+
+  <!-- PASO 4: Consulta a API Interoperabilidad -->
+  <g transform="translate(0, 435)">
+    <line x1="495" y1="0" x2="1105" y2="0" stroke="#34d399" stroke-width="2.5" marker-end="url(#fArrowGreen)" />
+    <rect x="620" y="-32" width="360" height="26" rx="5" fill="#1e293b" stroke="#34d399" stroke-width="1" />
+    <text x="630" y="-15" font-size="11" font-weight="600" fill="#34d399">4. GET /citizens/{doc_id}/verified-documents</text>
+  </g>
+
+  <!-- PASO 5: Retorno Interoperabilidad -->
+  <g transform="translate(0, 495)">
+    <line x1="1105" y1="0" x2="495" y2="0" stroke="#34d399" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#fArrowGreen)" />
+    <rect x="620" y="-30" width="360" height="24" rx="5" fill="#1e293b" />
+    <text x="630" y="-14" font-size="11" fill="#a7f3d0">5. JSON: [SAIME_CEDULA, SENIAT_RIF, INTT_LIC] (Tokens)</text>
+  </g>
+
+  <!-- CAJA PROCESAMIENTO CERO DUPLICIDAD -->
+  <g transform="translate(385, 530)" filter="url(#fShadow)">
+    <rect width="220" height="56" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+    <text x="12" y="22" font-size="11" font-weight="700" fill="#6ee7b7">🛡️ CRUCE CERO DUPLICIDAD</text>
+    <text x="12" y="38" font-size="10" fill="#a7f3d0">interop_doc_code match? -> Exonerado</text>
+  </g>
+
+  <!-- PASO 6: Retorno al Ciudadano de Lista Clasificada -->
+  <g transform="translate(0, 625)">
+    <line x1="495" y1="0" x2="185" y2="0" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#fArrowBlue)" />
+    <rect x="210" y="-32" width="260" height="26" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1" />
+    <text x="218" y="-15" font-size="11" font-weight="600" fill="#38bdf8">6. JSON: Requisitos Exonerados vs Pendientes</text>
+  </g>
+
+  <!-- PASO 7: Emisión de Comprobante con QR -->
+  <g transform="translate(0, 700)">
+    <line x1="185" y1="0" x2="495" y2="0" stroke="#c084fc" stroke-width="2" marker-end="url(#fArrowPurple)" />
+    <rect x="215" y="-32" width="250" height="26" rx="5" fill="#1e293b" stroke="#c084fc" stroke-width="1" />
+    <text x="225" y="-15" font-size="11" font-weight="600" fill="#c084fc">7. Genera Recibo QR + PDF con Escudo Oficial</text>
+  </g>
+
+  <!-- PIE DE PAGINA INFORMATIVO -->
+  <g transform="translate(60, 775)">
+    <rect width="1170" height="70" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1" />
+    <text x="20" y="26" font-size="12" font-weight="700" fill="#38bdf8">BENEFICIOS CLAVE DE ESTA ARQUITECTURA:</text>
+    <text x="20" y="48" font-size="11" fill="#cbd5e1">✓ Cero Fotocopias: Los recaudos ya en poder del Estado se validan electrónicamente sin solicitarlos al usuario.</text>
+    <text x="640" y="48" font-size="11" fill="#cbd5e1">✓ Cero Ambigüedad: El motor condicional elimina recaudos innecesarios (ej. no pide partida si es mayor de edad).</text>
+  </g>
+</svg>

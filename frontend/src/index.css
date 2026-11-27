@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/* ===== Sistema de diseño institucional VEN·TRÁMITES ===== */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-gov-950: #061634;
+  --color-gov-900: #0b2249;
+  --color-gov-800: #10316b;
+  --color-gov-700: #1a428a;
+  --color-gov-600: #2456b3;
+
+  --animate-fade-up: fade-up 0.4s ease-out both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-slide-in: slide-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Cintillo tricolor nacional reutilizable */
+@utility tricolor-bar {
+  background: linear-gradient(
+    90deg,
+    #facc15 0 33.33%,
+    #1d4ed8 33.33% 66.66%,
+    #dc2626 66.66% 100%
+  );
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}

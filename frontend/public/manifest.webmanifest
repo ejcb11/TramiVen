@@ -1,0 +1,62 @@
+{
+  "name": "TramiVen · Trámites Públicos y Fila Cero",
+  "short_name": "TramiVen",
+  "description": "Portal único de requisitos de trámites públicos, interoperabilidad estatal, comprobantes QR y turnos digitales Fila Cero.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b2249",
+  "theme_color": "#0b2249",
+  "lang": "es-VE",
+  "categories": ["government", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/logos/tramiven-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Fila Cero · Pedir turno",
+      "short_name": "Fila Cero",
+      "description": "Solicita y sigue tu turno en tiempo real sin hacer cola física",
+      "url": "/fila-cero.html#/",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Sala de espera",
+      "short_name": "Pantalla",
+      "description": "Ver últimos turnos llamados y taquillas activas",
+      "url": "/fila-cero.html#/pantalla",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Verificar comprobante QR",
+      "short_name": "Verificar QR",
+      "description": "Validar autenticidad de comprobantes pre-validados",
+      "url": "/?verify=",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
