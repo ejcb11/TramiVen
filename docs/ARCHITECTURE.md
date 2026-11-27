@@ -216,3 +216,33 @@ sequenceDiagram
 | `POST` | `/api/v1/queue/desks/{id}/recall` | JWT | Re-llamar turno. |
 | `POST` | `/api/v1/queue/desks/{id}/attend` | JWT | Marcar atendido. |
 | `POST` | `/api/v1/queue/desks/{id}/absent` | JWT | Marcar ausente (`{"cancel": true}` para cancelar). |
+
+---
+
+## 4. Seguridad, Integridad y Escalabilidad (Escenario 10.000 Usuarios)
+
+### 4.1 Controles de Seguridad Implementados en el Prototipo
+
+| Capa | Control implementado en código | Amenaza mitigada |
+|---|---|---|
+| **Cabeceras HTTP OWASP** | Middleware global en `backend/app/main.py` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`). | *Clickjacking*, *MIME sniffing* y fuga de metadatos. |
+| **Rate Limiting (`HTTP 429`)** | Ventana deslizante por IP (`backend/app/services/rate_limiter.py`, respetando `X-Forwarded-For`) en `/api/v1/backoffice/login` y `/api/v1/queue/tickets` con cabecera `Retry-After`. | Fuerza bruta de credenciales y ráfagas de spam de turnos. |
+| **Autenticación y RBAC** | `bcrypt` en tiempo constante + tokens `JWT (HS256)` conformes a **RFC 7518 (≥ 32 bytes)** + aislamiento institucional (`admin_saime` recibe `403` fuera de SAIME). | Escalada de privilegios y acceso cruzado entre entes. |
+| **Integridad Documental** | Firma `HMAC-SHA256` en cada comprobante `TRM-2026-…`, versionado normativo inmutable (`ProcedureVersion`) y validación binaria *magic bytes* + `SHA-256` en pre-cargas (`≤ 5 MB`). | Falsificación de comprobantes QR/PDF y subida de ejecutables disfrazados. |
+| **Prevención de Inyección y PII** | Consultas parametrizadas con SQLAlchemy 2.x ORM, sanitización estricta contra SSRF/Path Traversal en interoperabilidad, validación doble (UI + Pydantic v2), cédula enmascarada (`V-18***910`) y exclusión de rutas `JWT`/SSE en el *Service Worker* PWA. | *SQL Injection*, SSRF, fuga de PII y caché indebido de sesiones. |
+| **Concurrencia en Turnos** | Bloqueo anti-duplicidad por cédula + servicio (`409`), `UniqueConstraint(service_id, sequence)` y manejo de `IntegrityError → 409`. | Acaparamiento de turnos y condiciones de carrera. |
+
+### 4.2 Estrategia de Defensa y Escalado para 10.000 Usuarios Concurrentes
+
+Para pasar del prototipo a operación nacional con picos de **10.000 ciudadanos simultáneos** (o intentos de registro masivo automatizado) sin reescribir el núcleo:
+
+1. **Borde WAF + Rate Limiting distribuido en Redis:** migrar el contador deslizante a Redis compartido entre réplicas detrás de Nginx/Cloudflare, aplicando límites por IP y por cédula + verificación previa contra el bus SAIME/Interop y desafío anti-bot ante tráfico anómalo.
+2. **Índice único parcial en PostgreSQL 16 (anti-*race condition* atómico):**
+   ```sql
+   CREATE UNIQUE INDEX uq_active_ticket_per_citizen_service
+   ON queue_tickets (cedula, service_id)
+   WHERE status IN ('waiting', 'in_service');
+   ```
+3. **Desacople de SSE con Redis Pub/Sub:** en lugar de consultar PostgreSQL desde cada stream conectado, el operador publica 1 evento por llamado (`PUBLISH queue:<service>`) y las réplicas *stateless* de FastAPI distribuyen el mensaje en memoria a los 10.000 clientes SSE con **0 consultas adicionales a BD**.
+4. **Caché de Catálogo (Redis + PWA) y Pooling (PgBouncer):** el catálogo/reglas se cachean en Redis (invalidadas al publicar nueva `ProcedureVersion`) y en el *Service Worker* del dispositivo, absorbiendo ~85–90% de las lecturas; **PgBouncer** multiplexa miles de solicitudes sobre un pool estable en PostgreSQL 16 (`pool_pre_ping=True`).
+5. **Object Storage (MinIO / S3):** desacoplar `uploads/` hacia almacenamiento de objetos con escaneo antivirus asíncrono.

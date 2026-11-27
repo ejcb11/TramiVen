@@ -71,10 +71,10 @@ repositorio_tramites/
 │   │   ├── routes/              # procedures.py, prevalidation.py, backoffice.py, queue.py (Fila Cero)
 │   │   ├── schemas/             # Validación estricta Pydantic v2 (incluye cédula V/E, nombre y teléfono)
 │   │   └── services/            # rules_engine, interop_client, upload_validator,
-│   │                            # receipt_generator, auth_service, queue_service
+│   │                            # receipt_generator, auth_service, queue_service, rate_limiter
 │   ├── seeds/                   # seed_data.py (4 entes, 5 trámites, 3 cuentas) +
 │   │                            # queue_seed.py (3 servicios, 4 taquillas, cola de demo)
-│   ├── tests/                   # 27 pruebas automatizadas con pytest
+│   ├── tests/                   # 30 pruebas automatizadas con pytest
 │   ├── Dockerfile               # Imagen Python 3.12-slim + .dockerignore
 ├── interop/                     # Microservicio REST Mock de Interoperabilidad (:8001)
 │   ├── app.py                   # Endpoints de consulta interinstitucional + /health
@@ -110,7 +110,7 @@ repositorio_tramites/
 3. **Autenticidad en Taquilla (`HMAC-SHA256`):** cada comprobante `TRM-2026-...` incorpora firma `HMAC-SHA256` y código QR con corrección de errores alta (`ERROR_CORRECT_H`) verificable en línea.
 4. **Control de Acceso Institucional (`JWT` + `RBAC`):** contraseñas con `bcrypt` en tiempo constante, tokens `HS256` conformes a **RFC 7518 (≥ 32 bytes)** y aislamiento por organismo (`admin_saime` solo administra SAIME; `superadmin` administra todos los entes).
 5. **Validación Estricta de Formularios (Frontend + Pydantic v2):** selector de documento **`V` / `E`** (*Venezolano / Extranjero*) con entrada estrictamente numérica (`5` a `9` dígitos), bloqueo de números en nombre completo, bloqueo de letras en teléfonos WhatsApp/SMS (`+58`) y bloqueo anti-duplicidad (`409`) de turnos activos.
-6. **Privacidad y Prevención de Inyección:** enmascaramiento de cédula en comprobantes y pantallas públicas (`V-18***910`) y sanitización de rutas contra *Path Traversal / SSRF*.
+6. **Privacidad, Cabeceras OWASP y Rate Limiting (`HTTP 429`):** enmascaramiento de cédula en comprobantes y pantallas públicas (`V-18***910`), cabeceras defensivas (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`), limitador de tasa por IP con `Retry-After` en login/turnos y sanitización contra *Path Traversal / SSRF*. Ver matriz completa y arquitectura de escalado ante 10.000 usuarios en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#4-seguridad-integridad-y-escalabilidad-escenario-10000-usuarios).
 
 ## Alcance
 
@@ -207,7 +207,7 @@ npm run dev
 ### Ejecución de Pruebas Automatizadas y Verificación de Build
 
 ```bash
-# Suite completa de 27 pruebas (modelos, catálogo, reglas, interoperabilidad, QR/PDF, backoffice JWT/RBAC y Fila Cero)
+# Suite completa de 30 pruebas (modelos, catálogo, reglas, interoperabilidad, QR/PDF, backoffice JWT/RBAC, Fila Cero y seguridad OWASP/429)
 cd backend && .venv/bin/pytest -v
 
 # Compilación de producción de ambas entradas (index.html + fila-cero.html)
