@@ -175,6 +175,13 @@ npm install
 npm run dev
 ```
 
+### Opción C: Prueba como App Móvil (PWA) en tu Celular
+
+**TramiVen + Fila Cero** incluye manifiesto PWA (`manifest.webmanifest`), iconos PNG (`192×192`, `512×512`, *maskable* y `180×180`), *Service Worker* (`sw.js`) para resiliencia offline, navegación inferior flotante estilo app Android en móviles (`< 1024px`) y proxy `/api` integrado en Vite (todo entra por el puerto `5173`):
+
+- **Por cable USB (instalación PWA real sin internet):** conecta tu Android con *Depuración USB*, abre `chrome://inspect/#devices` en Chrome del PC → **Port forwarding** `5173 → localhost:5173` y visita `http://localhost:5173` desde el celular.
+- **Por Wi-Fi local (vista móvil sin cables):** inicia Vite con `npm run dev -- --host 0.0.0.0` y abre `http://<IP-de-tu-PC>:5173` desde el teléfono en la misma red.
+
 ### Ejecución de Pruebas Automatizadas y Verificación de Build
 
 ```bash

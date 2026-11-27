@@ -222,10 +222,10 @@ export default function CitizenQueue() {
     "w-full rounded-xl ring-1 ring-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-gov-600 outline-none bg-white";
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-fade-up">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-extrabold text-gov-900">Pide tu turno sin hacer cola</h1>
-        <p className="text-slate-600 text-sm">
+    <div className="max-w-3xl mx-auto space-y-5 sm:space-y-6 animate-fade-up">
+      <div className="text-center space-y-1.5 sm:space-y-2">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-gov-900">Pide tu turno sin hacer cola</h1>
+        <p className="text-slate-600 text-xs sm:text-sm">
           Elige el servicio, recibe tu número y te avisamos cuando se acerque tu turno.
         </p>
       </div>
@@ -240,9 +240,9 @@ export default function CitizenQueue() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="rounded-3xl bg-white ring-1 ring-slate-200 shadow-lg overflow-hidden">
+      <form onSubmit={handleSubmit} className="rounded-2xl sm:rounded-3xl bg-white ring-1 ring-slate-200 shadow-lg overflow-hidden">
         <div className="tricolor-bar h-1.5" />
-        <div className="p-6 sm:p-8 space-y-6">
+        <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
           <fieldset className="space-y-3">
             <legend className="text-sm font-bold text-slate-800">1. Servicio requerido</legend>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -395,11 +395,11 @@ export default function CitizenQueue() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gov-900 hover:bg-gov-800 text-white font-bold shadow-md cursor-pointer disabled:opacity-60"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gov-900 hover:bg-gov-800 text-white font-bold shadow-md cursor-pointer disabled:opacity-60"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               Generar mi turno
@@ -408,7 +408,7 @@ export default function CitizenQueue() {
               type="button"
               onClick={handleRecover}
               disabled={recovering}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl ring-1 ring-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl ring-1 ring-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer"
             >
               {recovering ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               Ya tengo turno · recuperarlo con mi cédula

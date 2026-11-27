@@ -27,7 +27,7 @@ export default function HomeHero({ onSearch, stats }) {
   ];
 
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-gov-900 text-white shadow-2xl shadow-gov-900/20">
+    <section className="relative overflow-hidden rounded-3xl sm:rounded-[2rem] bg-gov-900 text-white shadow-2xl shadow-gov-900/20">
       <div
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(59,130,246,0.40),transparent_45%),radial-gradient(circle_at_88%_85%,rgba(250,204,21,0.20),transparent_40%)]"
@@ -35,18 +35,18 @@ export default function HomeHero({ onSearch, stats }) {
       <div aria-hidden className="absolute -right-32 -top-32 w-[28rem] h-[28rem] rounded-full border border-white/10" />
       <div aria-hidden className="absolute -right-12 -top-12 w-72 h-72 rounded-full border border-white/10" />
 
-      <div className="relative grid lg:grid-cols-12 gap-10 px-6 py-10 sm:px-10 lg:px-14 lg:py-16">
-        <div className="lg:col-span-7 space-y-7">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 ring-1 ring-white/15 text-xs font-medium text-blue-100">
-            <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+      <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-10 px-5 py-7 sm:px-10 sm:py-10 lg:px-14 lg:py-16">
+        <div className="lg:col-span-7 space-y-5 sm:space-y-7">
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 ring-1 ring-white/15 text-[11px] sm:text-xs font-medium text-blue-100">
+            <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
             Fuente única de verdad para trámites públicos
           </span>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.05]">
+          <h1 className="text-[1.85rem] sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
             Tus trámites, <span className="text-yellow-300">sin vueltas</span> ni papeles repetidos.
           </h1>
 
-          <p className="text-base sm:text-lg text-blue-100/90 max-w-xl">
+          <p className="text-sm sm:text-lg text-blue-100/90 max-w-xl">
             Conoce los requisitos exactos de tu caso, deja que el Estado valide lo que ya
             tiene y llega a la taquilla con tu comprobante QR.
           </p>
@@ -140,10 +140,17 @@ export default function HomeHero({ onSearch, stats }) {
       </div>
 
       <dl className="relative grid grid-cols-2 md:grid-cols-4 border-t border-white/10 bg-white/5">
-        {statItems.map((item) => (
-          <div key={item.label} className="px-6 py-5 text-center border-white/10 [&:not(:last-child)]:md:border-r">
-            <dt className="text-xs text-blue-200">{item.label}</dt>
-            <dd className="text-2xl font-extrabold mt-0.5">{item.value}</dd>
+        {statItems.map((item, idx) => (
+          <div
+            key={item.label}
+            className={`px-4 py-3.5 sm:px-6 sm:py-5 text-center border-white/10 ${
+              idx % 2 === 0 ? "border-r" : ""
+            } ${idx >= 2 ? "border-t md:border-t-0" : ""} ${
+              idx < 3 ? "md:border-r" : "md:border-r-0"
+            }`}
+          >
+            <dt className="text-[11px] sm:text-xs text-blue-200">{item.label}</dt>
+            <dd className="text-xl sm:text-2xl font-extrabold mt-0.5">{item.value}</dd>
           </div>
         ))}
       </dl>

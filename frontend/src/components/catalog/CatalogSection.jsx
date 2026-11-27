@@ -27,8 +27,10 @@ function FilterButton({ active, onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm transition cursor-pointer ${
-        active ? "bg-gov-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-100"
+      className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition cursor-pointer ${
+        active
+          ? "bg-gov-900 text-white font-semibold shadow-xs"
+          : "bg-slate-50 lg:bg-transparent text-slate-700 hover:bg-slate-100 ring-1 ring-slate-200 lg:ring-0"
       }`}
     >
       {children}
@@ -62,7 +64,7 @@ export default function CatalogSection({
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Panel de filtros */}
-        <aside className="lg:col-span-3 lg:sticky lg:top-32 bg-white rounded-3xl ring-1 ring-slate-200 shadow-sm p-5 space-y-6">
+        <aside className="min-w-0 lg:col-span-3 lg:sticky lg:top-28 bg-white rounded-2xl sm:rounded-3xl ring-1 ring-slate-200 shadow-sm p-4 sm:p-5 space-y-4 sm:space-y-6">
           <label className="relative block">
             <span className="sr-only">Buscar trámite</span>
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -90,22 +92,24 @@ export default function CatalogSection({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               Organismo
             </p>
-            <FilterButton active={!selectedInstitution} onClick={() => onInstitutionChange("")}>
-              <span>Todos los entes</span>
-            </FilterButton>
-            {meta.institutions.map((inst) => (
-              <FilterButton
-                key={inst.code}
-                active={selectedInstitution === inst.code}
-                onClick={() => onInstitutionChange(selectedInstitution === inst.code ? "" : inst.code)}
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <img src={inst.logo_url} alt="" className="w-8 h-8 rounded-lg object-contain p-0.5 bg-white ring-1 ring-slate-200" />
-                  <span className="truncate">{inst.code}</span>
-                </span>
-                <span className="text-xs opacity-70">{procedureCounts[inst.code] || 0}</span>
+            <div className="flex lg:flex-col gap-1.5 overflow-x-auto scrollbar-none pb-1 lg:pb-0">
+              <FilterButton active={!selectedInstitution} onClick={() => onInstitutionChange("")}>
+                <span>Todos</span>
               </FilterButton>
-            ))}
+              {meta.institutions.map((inst) => (
+                <FilterButton
+                  key={inst.code}
+                  active={selectedInstitution === inst.code}
+                  onClick={() => onInstitutionChange(selectedInstitution === inst.code ? "" : inst.code)}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <img src={inst.logo_url} alt="" className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-contain p-0.5 bg-white ring-1 ring-slate-200" />
+                    <span className="truncate">{inst.code}</span>
+                  </span>
+                  <span className="text-[11px] opacity-75">{procedureCounts[inst.code] || 0}</span>
+                </FilterButton>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -140,7 +144,7 @@ export default function CatalogSection({
         </aside>
 
         {/* Resultados */}
-        <div className="lg:col-span-9 space-y-4">
+        <div className="min-w-0 lg:col-span-9 space-y-4">
           <p className="text-sm text-slate-500 px-1">
             {loading
               ? "Buscando trámites…"

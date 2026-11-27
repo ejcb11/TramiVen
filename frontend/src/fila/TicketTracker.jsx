@@ -195,10 +195,10 @@ export default function TicketTracker({ code, onReset }) {
           </span>
         </div>
 
-        <div className="p-6 sm:p-8 text-center space-y-5">
+        <div className="p-5 sm:p-8 text-center space-y-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Tu turno</p>
-            <p className="font-mono text-7xl font-black text-gov-900 leading-tight">{ticket.code}</p>
+            <p className="font-mono text-5xl sm:text-7xl font-black text-gov-900 leading-tight">{ticket.code}</p>
             <div className="mt-2">
               <StatusChip status={ticket.status} label={ticket.status_label} />
             </div>
@@ -226,12 +226,12 @@ export default function TicketTracker({ code, onReset }) {
           )}
 
           {ticket.status === "waiting" || ticket.status === "next" ? (
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <Metric icon={Users} label="Delante de ti" value={ticket.people_ahead} />
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+              <Metric icon={Users} label="Delante" value={ticket.people_ahead} />
               <Metric icon={MapPin} label="Posición" value={`#${ticket.position}`} />
               <Metric
                 icon={Clock}
-                label="Espera aprox."
+                label="Espera"
                 value={ticket.estimated_wait_minutes ? `${ticket.estimated_wait_minutes} min` : "< 1 min"}
               />
             </div>

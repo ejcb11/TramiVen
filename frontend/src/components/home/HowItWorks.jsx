@@ -34,20 +34,20 @@ export default function HowItWorks() {
         description="Una sola ruta, desde la consulta hasta la taquilla, sin carteleras desactualizadas."
       />
 
-      <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid gap-3.5 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map(({ icon: Icon, title, text }, index) => (
           <li
             key={title}
-            className="relative bg-white rounded-3xl ring-1 ring-slate-200 p-6 shadow-sm hover:shadow-md transition"
+            className="relative bg-white rounded-2xl sm:rounded-3xl ring-1 ring-slate-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition"
           >
-            <span className="absolute top-5 right-6 text-5xl font-extrabold text-slate-100 select-none">
+            <span className="absolute top-4 right-5 text-4xl sm:text-5xl font-extrabold text-slate-100 select-none">
               {index + 1}
             </span>
-            <div className="relative w-12 h-12 rounded-2xl bg-gov-900 text-white flex items-center justify-center shadow-md">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gov-900 text-white flex items-center justify-center shadow-md">
               <Icon className="w-5 h-5" />
             </div>
-            <h3 className="relative mt-5 font-bold text-slate-900">{title}</h3>
-            <p className="relative mt-1.5 text-sm text-slate-600">{text}</p>
+            <h3 className="relative mt-4 sm:mt-5 font-bold text-slate-900 text-sm sm:text-base">{title}</h3>
+            <p className="relative mt-1 text-xs sm:text-sm text-slate-600">{text}</p>
           </li>
         ))}
       </ol>

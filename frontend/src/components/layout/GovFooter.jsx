@@ -3,7 +3,7 @@ import Brand from "./Brand.jsx";
 
 export default function GovFooter({ institutions = [], onNavigate }) {
   return (
-    <footer className="mt-20 bg-gov-950 text-slate-400">
+    <footer className="mt-14 sm:mt-20 bg-gov-950 text-slate-400 pb-24 lg:pb-0">
       <div className="tricolor-bar h-1" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-3">
         <div className="space-y-3">

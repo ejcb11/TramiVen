@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, ArrowRight, FolderLock } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Building2,
+  FileSearch,
+  FolderLock,
+  Home,
+  QrCode,
+  Ticket,
+} from "lucide-react";
 import {
   fetchCatalogMeta,
   fetchCitizenInterop,
@@ -17,14 +26,26 @@ import InstitutionGrid from "./components/institutions/InstitutionGrid.jsx";
 import InstitutionSection from "./components/institutions/InstitutionSection.jsx";
 import GovFooter from "./components/layout/GovFooter.jsx";
 import GovHeader from "./components/layout/GovHeader.jsx";
+import MobileBottomNav from "./components/layout/MobileBottomNav.jsx";
 import ProcedureWizard from "./components/procedure/ProcedureWizard.jsx";
 import SectionHeading from "./components/ui/SectionHeading.jsx";
 import ReceiptVerifierView from "./components/verifier/ReceiptVerifierView.jsx";
 import { buildProfileFromSummary } from "./utils/citizen.js";
+import { usePwaStatus } from "./utils/pwa.js";
+
+const MOBILE_PORTAL_DOCK = [
+  { key: "inicio", label: "Inicio", icon: Home },
+  { key: "entes", label: "Entes", icon: Building2 },
+  { key: "catalogo", label: "Catálogo", icon: FileSearch },
+  { key: "verificar", label: "QR", icon: QrCode },
+  { key: "turnos", label: "Turnos", icon: Ticket, href: "/fila-cero.html#/", dot: true },
+];
 
 export default function App() {
   const initialVerifyCode =
     new URLSearchParams(window.location.search).get("verify") || "";
+
+  const { canInstall, isOffline, promptInstall } = usePwaStatus();
 
   const [activeTab, setActiveTab] = useState(
     initialVerifyCode ? "verificar" : "inicio"
@@ -197,6 +218,9 @@ export default function App() {
         onNavigate={handleNavigate}
         citizenProfile={citizenProfile}
         onOpenProfile={() => setDrawerOpen(true)}
+        canInstall={canInstall}
+        isOffline={isOffline}
+        onInstallApp={promptInstall}
       />
 
       <CitizenDrawer
@@ -206,7 +230,7 @@ export default function App() {
         onChangeProfile={handleCitizenChange}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-14">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-5 sm:pt-10 space-y-10 sm:space-y-14">
         {error && (
           <div className="rounded-2xl ring-1 ring-rose-200 bg-rose-50 p-4 flex flex-wrap items-center justify-between gap-3 text-rose-900">
             <div className="flex items-start gap-3">
@@ -287,7 +311,7 @@ export default function App() {
           />
         ) : (
           /* Página Principal de Inicio */
-          <div className="space-y-16 animate-fade-up">
+          <div className="space-y-10 sm:space-y-16 animate-fade-up">
             <HomeHero
               onSearch={handleHeroSearch}
               stats={{
@@ -297,26 +321,26 @@ export default function App() {
             />
 
             {/* Franja rápida de Carpeta Ciudadana */}
-            <div className="rounded-3xl bg-white ring-1 ring-slate-200 p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-              <div className="flex items-center gap-4">
+            <div className="rounded-2xl sm:rounded-3xl bg-white ring-1 ring-slate-200 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div className="flex items-center gap-3.5 sm:gap-4">
                 {citizenProfile ? (
                   <CitizenPhoto
                     photoUrl={citizenProfile.photoUrl}
                     name={citizenProfile.name}
-                    className="w-14 h-16 rounded-2xl ring-2 ring-emerald-400 shadow-xs"
+                    className="w-12 h-14 sm:w-14 sm:h-16 rounded-2xl ring-2 ring-emerald-400 shadow-xs shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 ring-1 ring-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                    <FolderLock className="w-6 h-6" />
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 ring-1 ring-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                    <FolderLock className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                 )}
-                <div>
-                  <h2 className="font-bold text-slate-900">
+                <div className="min-w-0">
+                  <h2 className="font-bold text-slate-900 text-sm sm:text-base">
                     {citizenProfile
                       ? `Carpeta activa: ${citizenProfile.name} (${citizenProfile.id})`
                       : "Activa tu Carpeta Ciudadana Interoperable"}
                   </h2>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                     {citizenProfile
                       ? `Tienes ${citizenProfile.documents?.length || 0} documentos estatales listos para exonerarte de copias físicas.`
                       : "Vincula tu cédula en segundos para que SAIME, SENIAT y Registro Civil marquen lo que ya validaron."}
@@ -326,7 +350,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gov-900 hover:bg-gov-800 text-white text-sm font-semibold cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gov-900 hover:bg-gov-800 text-white text-sm font-semibold shrink-0 cursor-pointer"
               >
                 {citizenProfile ? "Ver mis documentos" : "Vincular mi cédula"}
                 <ArrowRight className="w-4 h-4" />
@@ -392,6 +416,13 @@ export default function App() {
       </main>
 
       <GovFooter institutions={meta.institutions} onNavigate={handleNavigate} />
+
+      <MobileBottomNav
+        items={MOBILE_PORTAL_DOCK}
+        activeKey={selectedProcedure ? "catalogo" : activeInstitutionSection ? "entes" : activeTab}
+        onSelect={handleNavigate}
+        label="Navegación móvil de TramiVen"
+      />
     </div>
   );
 }
