@@ -7,6 +7,7 @@ import {
   ExternalLink,
   MapPin,
   ShieldCheck,
+  Ticket,
 } from "lucide-react";
 import { getReceiptPdfUrl } from "../../api/client.js";
 
@@ -103,6 +104,14 @@ export default function ReceiptStep({ receipt, onBackToChecklist, onOpenVerifier
                 )}
                 {copied ? "¡Código copiado!" : "Copiar código"}
               </button>
+
+              <a
+                href={`/fila-cero.html?receipt=${encodeURIComponent(receipt.receipt_code)}`}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-sm font-bold shadow-md transition"
+              >
+                <Ticket className="w-4 h-4" />
+                Pedir turno en taquilla (Fila Cero)
+              </a>
 
               {onOpenVerifier && (
                 <button
