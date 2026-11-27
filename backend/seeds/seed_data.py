@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import Base, SessionLocal, engine
+from seeds.queue_seed import seed_queue_data
 from app.models import (
     ConditionalQuestion,
     Institution,
@@ -524,10 +525,12 @@ def seed_database(db: Session) -> dict[str, int]:
         created_procedures += 1
 
     db.commit()
+    queue_stats = seed_queue_data(db)
     return {
         "institutions_created": created_institutions,
         "users_created": created_users,
         "procedures_created": created_procedures,
+        **queue_stats,
     }
 
 
